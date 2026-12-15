@@ -1,0 +1,47 @@
+# Xteink X4. Power outputs precede the buses. See docs/hardware.md.
+peripherals:
+  # Battery latch on X4. Do not use this as SD power.
+  - name: gpio_power_hold
+    type: gpio
+    role: io
+    config:
+      pin: 13
+      mode: GPIO_MODE_OUTPUT
+      default_level: 1
+
+  - name: spi_master
+    type: spi
+    role: master
+    config:
+      spi_bus_config:
+        spi_port: SPI2_HOST
+        sclk_io_num: 8
+        mosi_io_num: 10
+        miso_io_num: 7
+        max_transfer_sz: 4096
+
+  # One ADC1 owner. Configure additional channels on this same oneshot handle.
+  - name: adc_keys
+    type: adc
+    role: oneshot
+    config:
+      unit_id: ADC_UNIT_1
+      channel_id: 1
+      atten: ADC_ATTEN_DB_12
+      bit_width: ADC_BITWIDTH_12
+
+  - name: gpio_usb_detect
+    type: gpio
+    role: io
+    config:
+      pin: 20
+      mode: GPIO_MODE_INPUT
+
+  # Active-low physical keys.
+  - name: gpio_key_power
+    type: gpio
+    role: io
+    config:
+      pin: 3
+      mode: GPIO_MODE_INPUT
+      pull_up: true

@@ -1,0 +1,72 @@
+# Xteink X4. Candidate order is not a detection rule.
+devices:
+  - name: epd
+    type: custom
+    init_skip: true
+    config:
+      width: 800
+      height: 480
+      cs_gpio_num: 21
+      dc_gpio_num: 4
+      rst_gpio_num: 5
+      busy_gpio_num: 6
+      clock_hz: 16000000
+      controller_candidates: [ssd1677, uc8179, uc8279]
+    peripherals:
+      - name: spi_master
+
+  - name: power_hold
+    type: power_ctrl
+    sub_type: gpio
+    peripherals:
+      - gpio_name: gpio_power_hold
+        active_level: 1
+
+  - name: fs_sdcard
+    type: fs_fat
+    sub_type: spi
+    init_skip: true
+    config:
+      mount_point: "/sdcard"
+      vfs_config:
+        format_if_mount_failed: false
+        max_files: 5
+        allocation_unit_size: 16384
+      sub_config:
+        frequency: SDMMC_FREQ_DEFAULT
+        cs_gpio_num: 12
+    peripherals:
+      - spi_name: spi_master
+
+  - name: button_power
+    type: button
+    sub_type: gpio
+    config:
+      active_level: 0
+    peripherals:
+      - gpio_name: gpio_key_power
+
+  # Raw 12-bit ADC samples, not millivolts. Thresholds are inclusive.
+  - name: key_ladders
+    type: custom
+    init_skip: true
+    config:
+      front_channel: 1
+      side_channel: 2
+      right_max: 750
+      left_max: 2090
+      confirm_max: 3100
+      back_max: 3900
+      next_max: 1120
+      prev_max: 3900
+    peripherals:
+      - name: adc_keys
+
+  - name: battery
+    type: custom
+    init_skip: true
+    config:
+      channel: 0
+      divider_ratio: 2.0
+    peripherals:
+      - name: adc_keys

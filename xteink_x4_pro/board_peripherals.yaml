@@ -1,0 +1,95 @@
+# Xteink X4 Pro. Power outputs precede the buses. See docs/hardware.md.
+peripherals:
+  - name: gpio_peripheral_power
+    type: gpio
+    role: io
+    config:
+      pin: 1
+      mode: GPIO_MODE_OUTPUT
+      default_level: 1
+  # Active-low. Only the SD mount dependency pulses this gate.
+  - name: gpio_sd_power
+    type: gpio
+    role: io
+    config:
+      pin: 5
+      mode: GPIO_MODE_OUTPUT
+      default_level: 1
+  # GT911 rail, active-low. Leave off until touch is requested.
+  - name: gpio_touch_power
+    type: gpio
+    role: io
+    config:
+      pin: 2
+      mode: GPIO_MODE_OUTPUT
+      default_level: 1
+
+  - name: spi_master
+    type: spi
+    role: master
+    config:
+      spi_bus_config:
+        spi_port: SPI2_HOST
+        sclk_io_num: 12
+        mosi_io_num: 11
+        miso_io_num: -1
+        max_transfer_sz: 4096
+
+  - name: i2c_master
+    type: i2c
+    role: master
+    config:
+      port: 0
+      pins:
+        sda: 39
+        scl: 38
+
+  - name: gpio_charge_status
+    type: gpio
+    role: io
+    config:
+      pin: 21
+      mode: GPIO_MODE_INPUT
+
+  # Active-low physical keys.
+  - name: gpio_key_power
+    type: gpio
+    role: io
+    config:
+      pin: 3
+      mode: GPIO_MODE_INPUT
+      pull_up: true
+  - name: gpio_key_prev
+    type: gpio
+    role: io
+    config:
+      pin: 0
+      mode: GPIO_MODE_INPUT
+      pull_up: true
+  - name: gpio_key_next
+    type: gpio
+    role: io
+    config:
+      pin: 7
+      mode: GPIO_MODE_INPUT
+      pull_up: true
+
+  - name: pwm_cool
+    type: ledc
+    config:
+      gpio_num: 8
+      channel: LEDC_CHANNEL_0
+      timer_sel: LEDC_TIMER_0
+      freq_hz: 25000
+      duty_resolution: LEDC_TIMER_10_BIT
+      duty: 0
+
+  - name: pwm_warm
+    type: ledc
+    config:
+      gpio_num: 9
+      channel: LEDC_CHANNEL_1
+      timer_sel: LEDC_TIMER_0
+      freq_hz: 25000
+      duty_resolution: LEDC_TIMER_10_BIT
+      duty: 0

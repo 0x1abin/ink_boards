@@ -1,0 +1,10 @@
+version: "0.1.0"
+description: "E-paper reader board definitions for ESP Board Manager"
+url: https://github.com/0x1abin/ink_boards
+documentation: https://github.com/0x1abin/ink_boards/blob/main/README.md
+issues: https://github.com/0x1abin/ink_boards/issues
+tags:
+  - esp_board_manager
+  - ink_boards
+  - epaper
+  - ereader

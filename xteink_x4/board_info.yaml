@@ -1,0 +1,5 @@
+board: xteink_x4
+chip: esp32c3
+version: 1.0.0
+description: "Xteink X4 (800x480 SPI e-paper, SDSPI)"
+manufacturer: "Xteink"

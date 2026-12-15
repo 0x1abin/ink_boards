@@ -1,0 +1,49 @@
+# Xteink X3. Power outputs precede the buses. See docs/hardware.md.
+peripherals:
+  # Keep the card powered while it shares the panel bus.
+  - name: gpio_sd_power
+    type: gpio
+    role: io
+    config:
+      pin: 13
+      mode: GPIO_MODE_OUTPUT
+      default_level: 1
+
+  - name: spi_master
+    type: spi
+    role: master
+    config:
+      spi_bus_config:
+        spi_port: SPI2_HOST
+        sclk_io_num: 8
+        mosi_io_num: 10
+        miso_io_num: 7
+        max_transfer_sz: 4096
+
+  - name: i2c_master
+    type: i2c
+    role: master
+    config:
+      port: 0
+      pins:
+        sda: 20
+        scl: 0
+
+  # One ADC1 owner. Configure additional channels on this same oneshot handle.
+  - name: adc_keys
+    type: adc
+    role: oneshot
+    config:
+      unit_id: ADC_UNIT_1
+      channel_id: 1
+      atten: ADC_ATTEN_DB_12
+      bit_width: ADC_BITWIDTH_12
+
+  # Active-low physical keys.
+  - name: gpio_key_power
+    type: gpio
+    role: io
+    config:
+      pin: 3
+      mode: GPIO_MODE_INPUT
+      pull_up: true

@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Validate reader wiring and optionally generate each board in a fresh project."""
+import argparse
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def read(path):
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+
+def records(board, kind):
+    data = read(board / f"board_{kind}.yaml")[kind]
+    by_name = {item["name"]: item for item in data}
+    require(len(by_name) == len(data), f"duplicate {kind} name")
+    return by_name
+
+
+def check(board):
+    info = read(board / "board_info.yaml")
+    require(info["board"] == board.name, "directory and board name differ")
+    p = records(board, "peripherals")
+    d = records(board, "devices")
+    pins = {}
+
+    def claim(pin, label):
+        if pin == -1:
+            return
+        require(isinstance(pin, int) and pin >= 0, f"invalid pin for {label}")
+        require(pin not in pins, f"GPIO{pin}: {label} overlaps {pins.get(pin)}")
+        pins[pin] = label
+
+    for name, item in p.items():
+        kind = item["type"]
+        cfg = item["config"]
+        if kind == "gpio":
+            claim(cfg["pin"], name)
+        elif kind == "spi":
+            for key, pin in cfg["spi_bus_config"].items():
+                if key.endswith("_io_num"):
+                    claim(pin, f"{name}.{key}")
+        elif kind == "i2c":
+            for key, pin in cfg["pins"].items():
+                claim(pin, f"{name}.{key}")
+        elif kind == "ledc":
+            claim(cfg["gpio_num"], name)
+
+    for name, item in d.items():
+        for ref in item.get("peripherals", []):
+            for key, value in ref.items():
+                if key == "name" or key.endswith("_name"):
+                    require(value in p, f"{name} references missing peripheral {value}")
+        for dep in item.get("depends_on", []):
+            require(dep in d, f"{name} references missing device {dep}")
+
+    epd = d["epd"]
+    require(epd["type"] == "custom" and epd.get("init_skip"), "panel must be passive")
+    require(epd["peripherals"] == [{"name": "spi_master"}], "wrong EPD bus")
+    require(epd["config"]["controller_candidates"], "missing panel candidates")
+    for key, pin in epd["config"].items():
+        if key.endswith("_gpio_num"):
+            claim(pin, f"epd.{key}")
+
+    sd = d["fs_sdcard"]
+    require(sd.get("init_skip") and sd["type"] == "fs_fat", "unexpected card automount")
+    require(sd["config"]["vfs_config"]["format_if_mount_failed"] is False, "unsafe format policy")
+    slot = sd["config"]["sub_config"]
+    if sd["sub_type"] == "spi":
+        claim(slot["cs_gpio_num"], "SD CS")
+        require(sd["peripherals"] == [{"spi_name": "spi_master"}], "wrong shared SD bus")
+    elif sd["sub_type"] == "sdmmc":
+        for key, pin in slot["pins"].items():
+            claim(pin, f"sdmmc.{key}")
+        require(slot["bus_width"] == 1 and "sd_power" in sd["depends_on"], "SD slot/rail")
+        require(p["gpio_sd_power"]["config"]["default_level"] == 1, "SD gate starts on")
+        require(d["sd_power"]["init_skip"], "SD rail requested on boot")
+    else:
+        raise ValueError("unknown SD transport")
+
+    if "lcd_touch" in d:
+        touch = d["lcd_touch"]
+        require(touch["init_skip"] and "touch_power" in touch["depends_on"], "touch sequencing")
+        for key in ("rst_gpio_num", "int_gpio_num"):
+            claim(touch["config"]["touch_config"][key], key)
+
+    if info["chip"] == "esp32c3":
+        # ADC1 channel n maps to GPIOn for these two readers.
+        keys = d["key_ladders"]["config"]
+        claim(keys["front_channel"], "front ADC")
+        claim(keys["side_channel"], "side ADC")
+        require(sum(item["type"] == "adc" for item in p.values()) == 1, "multiple ADC1 owners")
+        require(keys["front_channel"] == p["adc_keys"]["config"]["channel_id"], "front ADC")
+        if "channel" in d["battery"]["config"]:
+            claim(d["battery"]["config"]["channel"], "battery ADC")
+        require("CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y" in
+                (board / "sdkconfig.defaults.board").read_text(), "UART0 would drive panel CS")
+    # Regression guards for reused pins with different electrical functions.
+    expected = {
+        "xteink_x3": {13: "gpio_sd_power", 20: "i2c_master.sda"},
+        "xteink_x4": {13: "gpio_power_hold", 20: "gpio_usb_detect"},
+        "xteink_x4_pro": {5: "gpio_sd_power", 6: "epd.busy_gpio_num", 2: "gpio_touch_power"},
+        "xteink_x4_classic": {6: "gpio_sd_power", 5: "gpio_key_left", 2: "gpio_key_right"},
+    }
+    for pin, owner in expected.get(board.name, {}).items():
+        require(pins.get(pin) == owner, f"GPIO{pin} must be {owner}")
+    return info, p, d
+
+
+def generate(board, script, info, p, d):
+    with tempfile.TemporaryDirectory(prefix="ink-") as tmp:
+        app = Path(tmp) / "board_info"
+        shutil.copytree(ROOT / "examples/board_info", app,
+                        ignore=shutil.ignore_patterns("components", "build", "managed_components",
+                                                     "dependencies.lock", "sdkconfig*"))
+        manifest = app / "main/idf_component.yml"
+        data = read(manifest)
+        data["dependencies"]["ink_boards"]["path"] = str(ROOT)
+        manifest.write_text(yaml.safe_dump(data))
+        subprocess.run([sys.executable, str(script), "--project-dir", str(app),
+                        "-b", board.name], check=True)
+        gen = app / "components/gen_bmgr_codes"
+        meta = read(gen / "gen_board_metadata.yaml")
+        require((meta["board"], meta["chip"]) == (board.name, info["chip"]), "target mismatch")
+        require(set(meta["devices"]) == set(d), "generated device list mismatch")
+        require(set(meta["peripherals"]) == set(p), "generated peripheral list mismatch")
+        require("dev_custom_epd_config_t" in (gen / "gen_board_device_custom.h").read_text(),
+                "missing EPD configuration")
+        require(f'CONFIG_ESP_BOARD_{board.name.upper()}=y' in
+                (gen / "board_manager.defaults").read_text(), "missing Kconfig selection")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--generator", type=Path, help="path to gen_bmgr_config_codes.py")
+    args = parser.parse_args()
+    boards = sorted(f.parent for f in ROOT.glob("*/board_info.yaml"))
+    require(boards, "no boards found")
+    for board in boards:
+        info, p, d = check(board)
+        if args.generator:
+            generate(board, args.generator.resolve(), info, p, d)
+        print(f"{board.name}: {info['chip']}, {len(p)} peripherals, {len(d)} devices OK")
+
+
+if __name__ == "__main__":
+    main()

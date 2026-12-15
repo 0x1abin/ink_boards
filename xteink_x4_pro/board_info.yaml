@@ -1,0 +1,5 @@
+board: xteink_x4_pro
+chip: esp32s3
+version: 1.0.0
+description: "Xteink X4 Pro (800x480 SPI e-paper, 1-bit SDMMC)"
+manufacturer: "Xteink"
