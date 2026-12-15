@@ -1,6 +1,7 @@
 version: "0.1.0"
 description: "E-paper reader board definitions for ESP Board Manager"
 url: https://github.com/0x1abin/ink_boards
+repository: https://github.com/0x1abin/ink_boards.git
 documentation: https://github.com/0x1abin/ink_boards/blob/main/README.md
 issues: https://github.com/0x1abin/ink_boards/issues
 tags:
@@ -8,3 +9,11 @@ tags:
   - ink_boards
   - epaper
   - ereader
+files:
+  exclude:
+    - ".git/**/*"
+    - ".github/**/*"
+    - "ci/**/*"
+    - "scripts/**/*"
+    - "dist/**/*"
+    - "**/__pycache__/**/*"

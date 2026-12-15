@@ -1,0 +1,58 @@
+name: Reader boards
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  catalog:
+    name: Check board definitions and indexes
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.boards.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install PyYAML
+      - id: boards
+        shell: bash
+        run: |
+          matrix=$(python ci/scripts/board_pack.py --matrix)
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          python scripts/update_supported_boards_table.py --check
+
+  build:
+    needs: catalog
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.catalog.outputs.matrix) }}
+    name: ${{ matrix.board }} / IDF 5.5.4
+    container: espressif/idf:v5.5.4
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Select board and build the inspection app
+        shell: bash
+        env:
+          IDF_TARGET: ${{ matrix.target }}
+          BOARD: ${{ matrix.board }}
+        run: |
+          set -eo pipefail
+          source "$IDF_PATH/export.sh"
+          python -m pip install esp-bmgr-assist
+          cd ci/test_app
+          idf.py bmgr -b "$BOARD"
+          grep -F "CONFIG_IDF_TARGET=\"$IDF_TARGET\"" components/gen_bmgr_codes/board_manager.defaults
+          idf.py build

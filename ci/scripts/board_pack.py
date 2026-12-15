@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Validate reader wiring and optionally generate each board in a fresh project."""
 import argparse
+import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -9,7 +11,8 @@ import tempfile
 
 import yaml
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
+BOARDS = ROOT / "boards"
 
 
 def require(condition, message):
@@ -19,6 +22,18 @@ def require(condition, message):
 
 def read(path):
     return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+
+def board_dirs():
+    boards = sorted(path for path in BOARDS.iterdir() if path.is_dir())
+    require(boards, "no boards found")
+    for board in boards:
+        require(re.fullmatch(r"[a-z][a-z0-9_]*", board.name), f"invalid board ID: {board.name}")
+        for name in ("board_info.yaml", "board_peripherals.yaml", "board_devices.yaml"):
+            require((board / name).is_file(), f"missing {board.name}/{name}")
+    for info in BOARDS.rglob("board_info.yaml"):
+        require(info.parent.parent == BOARDS, f"expected boards/<board_id>/board_info.yaml: {info}")
+    return boards
 
 
 def records(board, kind):
@@ -31,6 +46,7 @@ def records(board, kind):
 def check(board):
     info = read(board / "board_info.yaml")
     require(info["board"] == board.name, "directory and board name differ")
+    require(re.fullmatch(r"esp32[a-z0-9]*", info["chip"]), f"invalid target for {board.name}")
     p = records(board, "peripherals")
     d = records(board, "devices")
     pins = {}
@@ -95,7 +111,7 @@ def check(board):
         for key in ("rst_gpio_num", "int_gpio_num"):
             claim(touch["config"]["touch_config"][key], key)
 
-    if info["chip"] == "esp32c3":
+    if board.name in {"xteink_x3", "xteink_x4"}:
         # ADC1 channel n maps to GPIOn for these two readers.
         keys = d["key_ladders"]["config"]
         claim(keys["front_channel"], "front ADC")
@@ -120,8 +136,8 @@ def check(board):
 
 def generate(board, script, info, p, d):
     with tempfile.TemporaryDirectory(prefix="ink-") as tmp:
-        app = Path(tmp) / "board_info"
-        shutil.copytree(ROOT / "examples/board_info", app,
+        app = Path(tmp) / "test_app"
+        shutil.copytree(ROOT / "ci/test_app", app,
                         ignore=shutil.ignore_patterns("components", "build", "managed_components",
                                                      "dependencies.lock", "sdkconfig*"))
         manifest = app / "main/idf_component.yml"
@@ -143,15 +159,21 @@ def generate(board, script, info, p, d):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--generator", type=Path, help="path to gen_bmgr_config_codes.py")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--generator", type=Path, help="path to gen_bmgr_config_codes.py")
+    mode.add_argument("--matrix", action="store_true", help="print the GitHub Actions matrix as JSON")
     args = parser.parse_args()
-    boards = sorted(f.parent for f in ROOT.glob("*/board_info.yaml"))
-    require(boards, "no boards found")
-    for board in boards:
+    matrix = []
+    for board in board_dirs():
         info, p, d = check(board)
         if args.generator:
             generate(board, args.generator.resolve(), info, p, d)
-        print(f"{board.name}: {info['chip']}, {len(p)} peripherals, {len(d)} devices OK")
+        if args.matrix:
+            matrix.append({"board": board.name, "target": info["chip"]})
+        else:
+            print(f"{board.name}: {info['chip']}, {len(p)} peripherals, {len(d)} devices OK")
+    if args.matrix:
+        print(json.dumps({"include": matrix}))
 
 
 if __name__ == "__main__":

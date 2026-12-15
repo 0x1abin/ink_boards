@@ -1,6 +1,6 @@
 # Reader bring-up and wiring
 
-[English overview](../README.md) · [中文接入](../README_CN.md)
+[English overview](../README.md) · [中文接入](../README_ZH.md)
 
 These are independent board descriptions assembled from public hardware references. They are not vendor certification. The pin maps below match this pack's initial YAML. Validate the exact hardware revision before flashing. Keep a known-good firmware backup.
 

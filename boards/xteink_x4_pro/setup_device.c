@@ -1,4 +1,4 @@
-#include "../common/xteink_sd_power.h"
+#include "../../include/xteink_sd_power.h"
 
 #if __has_include("esp_lcd_touch_gt911.h")
 #include "esp_board_device.h"
