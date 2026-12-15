@@ -1,0 +1,127 @@
+# Waveshare ESP32-S3-ePaper-3.97
+devices:
+  - name: epd_power
+    type: custom
+    init_skip: true
+    chip: axp2101
+    config:
+      address_7bit: 0x34
+      scl_speed_hz: 400000
+      aldo: 3
+      millivolts: 3300
+    peripherals:
+      - name: i2c_master
+
+  - name: epd
+    type: custom
+    init_skip: true
+    config:
+      width: 800
+      height: 480
+      controller_candidates:
+        - ssd1677
+      mirror_x: false
+      mirror_y: false
+      cs_gpio_num: 10
+      dc_gpio_num: 9
+      rst_gpio_num: 46
+      busy_gpio_num: 3
+      clock_hz: 20000000
+    peripherals:
+      - name: spi_master
+
+  - name: fs_sdcard
+    type: fs_fat
+    sub_type: sdmmc
+    init_skip: true
+    config:
+      mount_point: /sdcard
+      vfs_config:
+        format_if_mount_failed: false
+        max_files: 5
+        allocation_unit_size: 16384
+      sub_config:
+        frequency: SDMMC_FREQ_DEFAULT
+        slot: SDMMC_HOST_SLOT_1
+        bus_width: 4
+        slot_flags: SDMMC_SLOT_FLAG_INTERNAL_PULLUP
+        pins:
+          clk: 16
+          cmd: 17
+          d0: 15
+          d1: 7
+          d2: 8
+          d3: 18
+
+  - name: button_power
+    type: button
+    sub_type: gpio
+    config:
+      active_level: 0
+    peripherals:
+      - gpio_name: gpio_key_power
+
+  - name: button_confirm
+    type: button
+    sub_type: gpio
+    config:
+      active_level: 0
+    peripherals:
+      - gpio_name: gpio_key_confirm
+
+  - name: key_alias_back
+    type: custom
+    init_skip: true
+    config:
+      primary: power
+      alias: back
+
+  - name: button_prev
+    type: button
+    sub_type: gpio
+    config:
+      active_level: 0
+    peripherals:
+      - gpio_name: gpio_key_prev
+
+  - name: button_next
+    type: button
+    sub_type: gpio
+    config:
+      active_level: 0
+    peripherals:
+      - gpio_name: gpio_key_next
+
+  - name: battery
+    type: custom
+    init_skip: true
+    chip: axp2101
+    config:
+      address_7bit: 0x34
+      scl_speed_hz: 400000
+      design_capacity_mah: 0
+    peripherals:
+      - name: i2c_master
+
+  - name: rtc
+    type: custom
+    init_skip: true
+    chip: pcf85063
+    config:
+      address_7bit: 0x51
+      scl_speed_hz: 400000
+    peripherals:
+      - name: i2c_master
+
+  - name: imu
+    type: custom
+    init_skip: true
+    chip: qmi8658
+    config:
+      address_7bit: 0x6b
+      scl_speed_hz: 400000
+      swap_xy: false
+      flip_x: false
+      flip_y: false
+    peripherals:
+      - name: i2c_master

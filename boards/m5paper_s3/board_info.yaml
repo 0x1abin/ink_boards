@@ -1,0 +1,5 @@
+board: m5paper_s3
+chip: esp32s3
+version: 1.0.0
+description: M5Stack PaperS3 (960x540 ED047TC1)
+manufacturer: M5Stack

@@ -1,0 +1,55 @@
+# LilyGo T5 S3
+peripherals:
+  - name: gpio_power_hold
+    type: gpio
+    role: io
+    config:
+      pin: 2
+      mode: GPIO_MODE_OUTPUT
+      default_level: 1
+
+  - name: i2c_master
+    type: i2c
+    role: master
+    config:
+      port: 0
+      pins:
+        sda: 39
+        scl: 40
+
+  - name: gpio_radio_cs
+    type: gpio
+    role: io
+    config:
+      pin: 46
+      mode: GPIO_MODE_OUTPUT
+      default_level: 1
+
+  - name: spi_card
+    type: spi
+    role: master
+    config:
+      spi_bus_config:
+        spi_port: SPI2_HOST
+        sclk_io_num: 14
+        mosi_io_num: 13
+        miso_io_num: 21
+        max_transfer_sz: 4096
+
+  - name: gpio_key_power
+    type: gpio
+    role: io
+    config:
+      pin: 0
+      mode: GPIO_MODE_INPUT
+      pull_up: true
+
+  - name: pwm_brightness
+    type: ledc
+    config:
+      gpio_num: 11
+      channel: LEDC_CHANNEL_0
+      timer_sel: LEDC_TIMER_0
+      freq_hz: 5000
+      duty_resolution: LEDC_TIMER_8_BIT
+      duty: 0

@@ -1,0 +1,67 @@
+# M5Stack M5Paper v1.1
+peripherals:
+  - name: gpio_power_hold
+    type: gpio
+    role: io
+    config:
+      pin: 2
+      mode: GPIO_MODE_OUTPUT
+      default_level: 1
+
+  - name: gpio_epd_power
+    type: gpio
+    role: io
+    config:
+      pin: 23
+      mode: GPIO_MODE_OUTPUT
+      default_level: 0
+
+  - name: spi_master
+    type: spi
+    role: master
+    config:
+      spi_bus_config:
+        spi_port: SPI2_HOST
+        sclk_io_num: 14
+        mosi_io_num: 12
+        miso_io_num: 13
+        max_transfer_sz: 4096
+
+  - name: gpio_key_power
+    type: gpio
+    role: io
+    config:
+      pin: 38
+      mode: GPIO_MODE_INPUT
+
+  - name: gpio_key_prev
+    type: gpio
+    role: io
+    config:
+      pin: 37
+      mode: GPIO_MODE_INPUT
+
+  - name: gpio_key_next
+    type: gpio
+    role: io
+    config:
+      pin: 39
+      mode: GPIO_MODE_INPUT
+
+  - name: i2c_master
+    type: i2c
+    role: master
+    config:
+      port: 0
+      pins:
+        sda: 21
+        scl: 22
+
+  - name: adc_battery
+    type: adc
+    role: oneshot
+    config:
+      unit_id: ADC_UNIT_1
+      channel_id: 7
+      atten: ADC_ATTEN_DB_12
+      bit_width: ADC_BITWIDTH_12

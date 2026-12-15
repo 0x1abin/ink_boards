@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added 16 reader profiles including a dedicated UC8279d X3, ESP32 and ESP32-C61 targets, parallel EPD data, dedicated SD SPI and 4-bit SDMMC.
+- Added board-specific power handling, shared GT911 support and validation of the different bus layouts. See [bring-up limits](docs/READERS.md).
+
 - Moved reader definitions to `boards/<board_id>/` and shared headers to `include/`. Reselect the same board to update generated paths.
 - Moved the inspection app to `ci/test_app/`. The build matrix and both README catalogs now follow the board manifests.
 

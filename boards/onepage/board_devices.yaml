@@ -1,0 +1,109 @@
+# OnePage
+devices:
+  - name: charge_enable
+    type: power_ctrl
+    sub_type: gpio
+    peripherals:
+      - gpio_name: gpio_charge_enable
+        active_level: 1
+
+  - name: sd_power
+    type: power_ctrl
+    sub_type: gpio
+    peripherals:
+      - gpio_name: gpio_sd_power
+        active_level: 1
+
+  - name: epd
+    type: custom
+    init_skip: true
+    config:
+      width: 800
+      height: 480
+      controller_candidates:
+        - ssd1677
+      mirror_x: false
+      mirror_y: false
+      cs_gpio_num: 25
+      dc_gpio_num: 8
+      rst_gpio_num: 27
+      busy_gpio_num: 29
+      clock_hz: 20000000
+      reset_switches_sd: true
+    peripherals:
+      - name: spi_master
+
+  - name: fs_sdcard
+    type: fs_fat
+    sub_type: spi
+    init_skip: true
+    peripherals:
+      - spi_name: spi_master
+    config:
+      mount_point: /sdcard
+      vfs_config:
+        format_if_mount_failed: false
+        max_files: 5
+        allocation_unit_size: 16384
+      sub_config:
+        frequency: SDMMC_FREQ_DEFAULT
+        cs_gpio_num: 26
+
+  - name: button_power
+    type: button
+    sub_type: gpio
+    config:
+      active_level: 0
+    peripherals:
+      - gpio_name: gpio_key_power
+
+  - name: button_prev
+    type: button
+    sub_type: gpio
+    config:
+      active_level: 0
+    peripherals:
+      - gpio_name: gpio_key_prev
+
+  - name: button_next
+    type: button
+    sub_type: gpio
+    config:
+      active_level: 0
+    peripherals:
+      - gpio_name: gpio_key_next
+
+  - name: key_ladders
+    type: custom
+    init_skip: true
+    config:
+      front_channel: 2
+      front_gpio_num: 4
+      confirm_min_mv: 0
+      confirm_max_mv: 250
+      right_min_mv: 1140
+      right_max_mv: 1500
+      left_min_mv: 1780
+      left_max_mv: 2140
+      back_min_mv: 2400
+      back_max_mv: 2800
+    peripherals:
+      - name: adc_keys
+
+  - name: power_status
+    type: custom
+    init_skip: true
+    config:
+      charge_active_high: false
+      usb_active_high: false
+      shared_signal: true
+
+  - name: battery
+    type: custom
+    init_skip: true
+    config:
+      adc_gpio_num: 5
+      channel: 3
+      divider_ratio: 2.0
+    peripherals:
+      - name: adc_keys

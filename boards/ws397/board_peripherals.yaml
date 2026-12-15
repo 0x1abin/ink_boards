@@ -1,0 +1,61 @@
+# Waveshare ESP32-S3-ePaper-3.97
+peripherals:
+  - name: gpio_pmic_irq
+    type: gpio
+    role: io
+    config:
+      pin: 38
+      mode: GPIO_MODE_INPUT
+      pull_up: true
+
+  - name: i2c_master
+    type: i2c
+    role: master
+    config:
+      port: 0
+      pins:
+        sda: 41
+        scl: 42
+
+  - name: spi_master
+    type: spi
+    role: master
+    config:
+      spi_bus_config:
+        spi_port: SPI2_HOST
+        sclk_io_num: 11
+        mosi_io_num: 12
+        miso_io_num: -1
+        max_transfer_sz: 4096
+
+  - name: gpio_key_power
+    type: gpio
+    role: io
+    config:
+      pin: 0
+      mode: GPIO_MODE_INPUT
+      pull_up: true
+
+  - name: gpio_key_confirm
+    type: gpio
+    role: io
+    config:
+      pin: 5
+      mode: GPIO_MODE_INPUT
+      pull_up: true
+
+  - name: gpio_key_prev
+    type: gpio
+    role: io
+    config:
+      pin: 4
+      mode: GPIO_MODE_INPUT
+      pull_up: true
+
+  - name: gpio_key_next
+    type: gpio
+    role: io
+    config:
+      pin: 6
+      mode: GPIO_MODE_INPUT
+      pull_up: true

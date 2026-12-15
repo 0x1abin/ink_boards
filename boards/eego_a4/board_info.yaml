@@ -1,0 +1,5 @@
+board: eego_a4
+chip: esp32s3
+version: 1.0.0
+description: EEGO A4 (768x552 UC8279C)
+manufacturer: EEGO

@@ -1,0 +1,5 @@
+board: murphy_m4
+chip: esp32s3
+version: 1.0.0
+description: Murphy M4 (800x480 SSD1677)
+manufacturer: Murphy

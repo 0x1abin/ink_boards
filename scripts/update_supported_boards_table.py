@@ -16,8 +16,12 @@ def row(info, peripherals, devices, zh):
     name = info["board"]
     chip = info["chip"].upper().replace("ESP32", "ESP32-").rstrip("-")
     panel = devices["epd"]["config"]
-    sd = devices["fs_sdcard"]
-    if sd["sub_type"] == "spi":
+    sd = devices.get("fs_sdcard")
+    if not sd:
+        storage = "接线冲突，停用" if zh else "Disabled (conflict)"
+    elif "spi_card" in peripherals:
+        storage = "独立 SPI" if zh else "Dedicated SPI"
+    elif sd["sub_type"] == "spi":
         storage = "共享 SPI" if zh else "Shared SPI"
     else:
         width = sd["config"]["sub_config"]["bus_width"]
@@ -32,7 +36,10 @@ def row(info, peripherals, devices, zh):
     if "lcd_touch" in devices:
         inputs.append(devices["lcd_touch"]["chip"].upper())
 
-    extras = [devices[k]["chip"].upper() for k in ("battery", "rtc", "imu")
+    if "touch" in devices:
+        inputs.append(devices["touch"]["chip"].upper())
+
+    extras = [devices[k]["chip"].upper() for k in ("battery", "rtc", "imu", "audio")
               if devices.get(k, {}).get("chip")]
     if "channel" in devices.get("battery", {}).get("config", {}):
         extras.append("电池 ADC" if zh else "Battery ADC")
@@ -40,8 +47,20 @@ def row(info, peripherals, devices, zh):
         extras.append("USB 检测" if zh else "USB detect")
     if {"frontlight_cool", "frontlight_warm"} <= devices.keys():
         extras.append("冷暖前光" if zh else "Dual frontlight")
+    elif "frontlight_brightness" in devices:
+        extras.append("PWM 前光" if zh else "PWM frontlight")
+    elif "frontlight" in devices:
+        model = devices["frontlight"]["chip"]
+        if model == "m5pm1":
+            extras.append("PMIC 前光" if zh else "PMIC PWM")
+        else:
+            extras.append(model.upper())
+    if "unverified_mux" in devices:
+        extras.append("前光与电池引脚待核" if zh else "Light and battery pins unverified")
+    display = "8-bit" if "d0_gpio_num" in panel else "SPI"
+    display += " / " + ", ".join(c.upper() for c in panel["controller_candidates"])
     return " | ".join([f"[{name}](boards/{name}/)", chip, f"{panel['width']} × {panel['height']}",
-                       storage, " + ".join(inputs) or "—", ("、" if zh else ", ").join(extras) or "—"])
+                       display, storage, " + ".join(inputs) or "—", ("、" if zh else ", ").join(extras) or "—"])
 
 
 def main():
@@ -55,9 +74,9 @@ def main():
         current = path.read_text(encoding="utf-8")
         if current.count(START) != 1 or current.count(END) != 1 or current.index(START) > current.index(END):
             raise SystemExit(f"Invalid table markers in {filename}")
-        title = ("板名 | 主控 | 原生分辨率 | 存储 | 输入 | 其他设备" if zh else
-                 "Board ID | Target | Native pixels | Card bus | Input | Other hardware")
-        table = [f"| {title} |", "| --- | --- | --- | --- | --- | --- |"]
+        title = ("板名 | 主控 | 帧尺寸 | 屏幕接口与控制器 | 存储 | 输入 | 其他设备" if zh else
+                 "Board ID | Target | Frame | Panel interface and controller | Card bus | Input | Other hardware")
+        table = [f"| {title} |", "| --- | --- | --- | --- | --- | --- | --- |"]
         table.extend(f"| {row(*board, zh)} |" for board in boards)
         updated = (current.split(START)[0] + START + "\n\n" + "\n".join(table) +
                    "\n\n" + END + current.split(END)[1])

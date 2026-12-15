@@ -1,0 +1,124 @@
+# Murphy M3
+devices:
+  - name: epd
+    type: custom
+    init_skip: true
+    config:
+      width: 416
+      height: 240
+      controller_candidates:
+        - uc8253
+      mirror_x: false
+      mirror_y: false
+      cs_gpio_num: 5
+      dc_gpio_num: 6
+      rst_gpio_num: 7
+      busy_gpio_num: 8
+      clock_hz: 4000000
+      panel_width: 240
+      panel_height: 416
+      rotation_degrees: 90
+    peripherals:
+      - name: spi_master
+
+  - name: unverified_sd
+    type: custom
+    init_skip: true
+    config:
+      sclk: 39
+      miso: 13
+      mosi: 40
+      cs: 10
+      conflicts_with: i2c_and_i2s
+
+  - name: button_power
+    type: button
+    sub_type: gpio
+    config:
+      active_level: 0
+    peripherals:
+      - gpio_name: gpio_key_power
+
+  - name: key_alias_confirm
+    type: custom
+    init_skip: true
+    config:
+      primary: power
+      alias: confirm
+
+  - name: button_prev
+    type: button
+    sub_type: gpio
+    config:
+      active_level: 0
+    peripherals:
+      - gpio_name: gpio_key_prev
+
+  - name: button_next
+    type: button
+    sub_type: gpio
+    config:
+      active_level: 0
+    peripherals:
+      - gpio_name: gpio_key_next
+
+  - name: touch
+    type: custom
+    init_skip: true
+    chip: chsc6x
+    config:
+      address_7bit: 0x2e
+      scl_speed_hz: 400000
+      irq_gpio_num: 44
+      rst_gpio_num: 45
+      irq_active_low: true
+      swap_xy: false
+      flip_x: false
+      flip_y: false
+      home_key: false
+      x_min: 24
+      x_max: 224
+      y_min: 24
+      y_max: 398
+    peripherals:
+      - name: i2c_master
+
+  - name: battery
+    type: custom
+    init_skip: true
+    config:
+      adc_gpio_num: 9
+      channel: 8
+      divider_ratio: 3.0303
+    peripherals:
+      - name: adc_battery
+
+  - name: frontlight_brightness
+    type: ledc_ctrl
+    config:
+      default_percent: 0
+    peripherals:
+      - ledc_name: pwm_brightness
+
+  - name: audio
+    type: custom
+    init_skip: true
+    chip: es8388
+    config:
+      address_7bit: 0x10
+      scl_speed_hz: 400000
+      bclk_gpio_num: 40
+      lrclk_gpio_num: 39
+      dout_gpio_num: 41
+      mclk_gpio_num: 42
+      enable_gpio_num: 43
+      amp_enable_gpio_num: -1
+      active_high: true
+    peripherals:
+      - name: i2c_master
+
+  - name: buzzer
+    type: custom
+    init_skip: true
+    config:
+      pwm_gpio_num: 46

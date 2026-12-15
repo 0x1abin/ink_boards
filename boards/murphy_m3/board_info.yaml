@@ -1,0 +1,5 @@
+board: murphy_m3
+chip: esp32s3
+version: 1.0.0
+description: Murphy M3 (416x240 UC8253)
+manufacturer: Murphy

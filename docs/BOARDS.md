@@ -1,6 +1,6 @@
 # Board layout and maintenance
 
-[简体中文](BOARDS_ZH.md) · [Board index](../README.md) · [Wiring and power](hardware.md)
+[简体中文](BOARDS_ZH.md) · [Board index](../README.md) · [Wiring and power](READERS.md)
 
 ## Structure
 
@@ -23,7 +23,7 @@ Keep existing IDs stable. For new IDs, start with a letter and use lowercase let
 
 ## Updating a checkout
 
-- Keep Git dependencies, component paths and board IDs unchanged. Scripts reading individual board files now use `boards/<board_id>/`.
+- Keep Git dependencies, component paths and existing board IDs unchanged. Scripts reading individual board files now use `boards/<board_id>/`.
 - Reselect the board with `idf.py bmgr -b <board_id>` to refresh generated source paths. To explicitly scan a checkout, use `idf.py bmgr -b xteink_x4 -c /path/to/ink_boards/boards`.
 - Run `idf.py bmgr -b xteink_x4` and `idf.py build` from [ci/test_app/](../ci/test_app/) to build the inspection app.
 

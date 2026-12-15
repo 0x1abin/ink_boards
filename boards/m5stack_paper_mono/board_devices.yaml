@@ -1,0 +1,212 @@
+# M5Stack Paper Mono
+devices:
+  - name: battery
+    type: custom
+    init_skip: true
+    chip: m5pm1
+    config:
+      address_7bit: 0x6e
+      scl_speed_hz: 100000
+    peripherals:
+      - name: i2c_master
+
+  - name: io_expander
+    type: custom
+    init_skip: true
+    chip: m5ioe1
+    config:
+      address_7bit: 0x6f
+      scl_speed_hz: 100000
+      alternate_address_7bit: 0x4f
+      sd_detect: 0
+      epd_enable: 2
+      epd_reset: 4
+      touch_reset: 5
+      led_green: 7
+      led_blue: 8
+      mic_enable: 11
+      touch_enable: 12
+      sd_enable: 13
+    peripherals:
+      - name: i2c_master
+
+  - name: sd_power
+    type: custom
+    init_skip: true
+    config:
+      enable_bit: 13
+      settle_ms: 10
+      reset_bit: -1
+    peripherals:
+      - name: i2c_master
+
+  - name: epd_power
+    type: custom
+    init_skip: true
+    config:
+      enable_bit: 2
+      settle_ms: 100
+      reset_bit: 4
+    peripherals:
+      - name: i2c_master
+
+  - name: touch_power
+    type: custom
+    init_skip: true
+    config:
+      enable_bit: 12
+      settle_ms: 10
+      reset_bit: 5
+    peripherals:
+      - name: i2c_master
+
+  - name: mic_power
+    type: custom
+    init_skip: true
+    config:
+      enable_bit: 11
+      settle_ms: 10
+      reset_bit: -1
+    peripherals:
+      - name: i2c_master
+
+  - name: epd
+    type: custom
+    init_skip: true
+    config:
+      width: 800
+      height: 480
+      controller_candidates:
+        - ssd1677
+      mirror_x: true
+      mirror_y: true
+      cs_gpio_num: 16
+      dc_gpio_num: 17
+      rst_gpio_num: -1
+      busy_gpio_num: 18
+      clock_hz: 20000000
+    peripherals:
+      - name: spi_master
+
+  - name: fs_sdcard
+    type: fs_fat
+    sub_type: sdmmc
+    init_skip: true
+    depends_on:
+      - sd_power
+    config:
+      mount_point: /sdcard
+      vfs_config:
+        format_if_mount_failed: false
+        max_files: 5
+        allocation_unit_size: 16384
+      sub_config:
+        frequency: SDMMC_FREQ_DEFAULT
+        slot: SDMMC_HOST_SLOT_1
+        bus_width: 4
+        slot_flags: SDMMC_SLOT_FLAG_INTERNAL_PULLUP
+        pins:
+          clk: 13
+          cmd: 12
+          d0: 11
+          d1: 10
+          d2: 9
+          d3: 8
+
+  - name: button_prev
+    type: button
+    sub_type: gpio
+    config:
+      active_level: 0
+    peripherals:
+      - gpio_name: gpio_key_prev
+
+  - name: button_next
+    type: button
+    sub_type: gpio
+    config:
+      active_level: 0
+    peripherals:
+      - gpio_name: gpio_key_next
+
+  - name: touch
+    type: custom
+    init_skip: true
+    chip: ft6336
+    config:
+      address_7bit: 0x38
+      scl_speed_hz: 100000
+      irq_gpio_num: 4
+      rst_gpio_num: -1
+      irq_active_low: true
+      swap_xy: true
+      flip_x: false
+      flip_y: true
+      home_key: false
+      x_min: 0
+      x_max: 799
+      y_min: 0
+      y_max: 479
+    peripherals:
+      - name: i2c_master
+
+  - name: rtc
+    type: custom
+    init_skip: true
+    chip: rx8130
+    config:
+      address_7bit: 0x32
+      scl_speed_hz: 100000
+    peripherals:
+      - name: i2c_master
+
+  - name: imu
+    type: custom
+    init_skip: true
+    chip: bmi270
+    config:
+      address_7bit: 0x68
+      scl_speed_hz: 100000
+      swap_xy: false
+      flip_x: true
+      flip_y: true
+    peripherals:
+      - name: i2c_master
+
+  - name: frontlight
+    type: custom
+    init_skip: true
+    chip: m5pm1
+    config:
+      address_7bit: 0x6e
+      pwm_hz: 5000
+      resolution_bits: 12
+    peripherals:
+      - name: i2c_master
+
+  - name: buzzer
+    type: custom
+    init_skip: true
+    config:
+      pwm_gpio_num: 42
+
+  - name: microphone
+    type: custom
+    init_skip: true
+    chip: pdm
+    config:
+      clock_gpio_num: 45
+      shared_audio_clock: false
+      data_gpio_num: 46
+      enable_gpio_num: -1
+      active_high: true
+
+  - name: status_led
+    type: custom
+    init_skip: true
+    config:
+      data_gpio_num: -1
+      count: 1
+      color_order: RGB
+      pmic_supply: false
+      discrete: true

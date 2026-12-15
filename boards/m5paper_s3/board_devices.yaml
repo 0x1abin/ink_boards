@@ -1,0 +1,119 @@
+# M5Stack PaperS3
+devices:
+  - name: power_off
+    type: custom
+    init_skip: true
+    chip: pms150g
+    config:
+      pulse_gpio_num: 44
+      pulses: 5
+      half_period_ms: 50
+
+  - name: epd
+    type: custom
+    init_skip: true
+    config:
+      width: 960
+      height: 540
+      controller_candidates:
+        - ed047tc1
+      mirror_x: false
+      mirror_y: false
+      d0_gpio_num: 6
+      d1_gpio_num: 14
+      d2_gpio_num: 7
+      d3_gpio_num: 12
+      d4_gpio_num: 9
+      d5_gpio_num: 11
+      d6_gpio_num: 8
+      d7_gpio_num: 10
+      sph_gpio_num: 13
+      cl_gpio_num: 16
+      le_gpio_num: 15
+      spv_gpio_num: 17
+      ckv_gpio_num: 18
+      oe_gpio_num: 45
+      power_gpio_num: 46
+
+  - name: fs_sdcard
+    type: fs_fat
+    sub_type: spi
+    init_skip: true
+    peripherals:
+      - spi_name: spi_card
+    config:
+      mount_point: /sdcard
+      vfs_config:
+        format_if_mount_failed: false
+        max_files: 5
+        allocation_unit_size: 16384
+      sub_config:
+        frequency: SDMMC_FREQ_DEFAULT
+        cs_gpio_num: 47
+
+  - name: power_status
+    type: custom
+    init_skip: true
+    config:
+      charge_active_high: false
+      usb_active_high: false
+      shared_signal: false
+
+  - name: lcd_touch
+    type: lcd_touch
+    sub_type: i2c
+    chip: gt911
+    init_skip: true
+    dependencies:
+      espressif/esp_lcd_touch_gt911: ^1.2.2
+    config:
+      io_i2c_config:
+        lcd_cmd_bits: 16
+        scl_speed_hz: 400000
+      touch_config:
+        x_max: 960
+        y_max: 540
+        rst_gpio_num: -1
+        int_gpio_num: 48
+        flags:
+          swap_xy: true
+          mirror_x: false
+          mirror_y: true
+    peripherals:
+      - i2c_name: i2c_master
+        i2c_addr:
+          - 186
+          - 40
+
+  - name: battery
+    type: custom
+    init_skip: true
+    config:
+      adc_gpio_num: 3
+      channel: 2
+      divider_ratio: 2.0
+    peripherals:
+      - name: adc_battery
+
+  - name: rtc
+    type: custom
+    init_skip: true
+    chip: pcf8563
+    config:
+      address_7bit: 0x51
+      scl_speed_hz: 400000
+    peripherals:
+      - name: i2c_master
+
+  - name: buzzer
+    type: custom
+    init_skip: true
+    config:
+      pwm_gpio_num: 21
+
+  - name: status_led
+    type: custom
+    init_skip: true
+    config:
+      data_gpio_num: 0
+      count: 1

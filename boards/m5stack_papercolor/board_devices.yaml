@@ -1,0 +1,122 @@
+# M5Stack PaperColor
+devices:
+  - name: battery
+    type: custom
+    init_skip: true
+    chip: m5pm1
+    config:
+      address_7bit: 0x6e
+      scl_speed_hz: 100000
+      epd_power_bit: 0
+    peripherals:
+      - name: i2c_master
+
+  - name: epd
+    type: custom
+    init_skip: true
+    config:
+      width: 400
+      height: 600
+      controller_candidates:
+        - ed2208
+      mirror_x: false
+      mirror_y: false
+      cs_gpio_num: 44
+      dc_gpio_num: 43
+      rst_gpio_num: 12
+      busy_gpio_num: 11
+      clock_hz: 4000000
+      palette_size: 6
+    peripherals:
+      - name: spi_master
+
+  - name: fs_sdcard
+    type: fs_fat
+    sub_type: spi
+    init_skip: true
+    peripherals:
+      - spi_name: spi_master
+    config:
+      mount_point: /sdcard
+      vfs_config:
+        format_if_mount_failed: false
+        max_files: 5
+        allocation_unit_size: 16384
+      sub_config:
+        frequency: SDMMC_FREQ_DEFAULT
+        cs_gpio_num: 47
+
+  - name: button_power
+    type: button
+    sub_type: gpio
+    config:
+      active_level: 0
+    peripherals:
+      - gpio_name: gpio_key_power
+
+  - name: key_alias_confirm
+    type: custom
+    init_skip: true
+    config:
+      primary: power
+      alias: confirm
+
+  - name: key_alias_back
+    type: custom
+    init_skip: true
+    config:
+      primary: power
+      alias: back
+
+  - name: button_prev
+    type: button
+    sub_type: gpio
+    config:
+      active_level: 0
+    peripherals:
+      - gpio_name: gpio_key_prev
+
+  - name: button_next
+    type: button
+    sub_type: gpio
+    config:
+      active_level: 0
+    peripherals:
+      - gpio_name: gpio_key_next
+
+  - name: audio
+    type: custom
+    init_skip: true
+    chip: es8311
+    config:
+      address_7bit: 0x18
+      scl_speed_hz: 400000
+      bclk_gpio_num: 40
+      lrclk_gpio_num: 41
+      dout_gpio_num: 38
+      mclk_gpio_num: -1
+      enable_gpio_num: 45
+      amp_enable_gpio_num: 46
+      active_high: true
+    peripherals:
+      - name: i2c_master
+
+  - name: status_led
+    type: custom
+    init_skip: true
+    config:
+      data_gpio_num: 21
+      count: 2
+      color_order: GRB
+      pmic_supply: true
+      discrete: false
+
+  - name: epd_power
+    type: custom
+    chip: m5pm1
+    init_skip: true
+    config:
+      address_7bit: 0x6e
+      scl_speed_hz: 100000
+    peripherals:
+      - name: i2c_master

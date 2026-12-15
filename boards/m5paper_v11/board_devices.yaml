@@ -1,0 +1,110 @@
+# M5Stack M5Paper v1.1
+devices:
+  - name: power_hold
+    type: power_ctrl
+    sub_type: gpio
+    peripherals:
+      - gpio_name: gpio_power_hold
+        active_level: 1
+
+  - name: epd
+    type: custom
+    init_skip: true
+    config:
+      width: 960
+      height: 540
+      controller_candidates:
+        - it8951
+      mirror_x: false
+      mirror_y: false
+      cs_gpio_num: 15
+      dc_gpio_num: -1
+      rst_gpio_num: -1
+      busy_gpio_num: 27
+      clock_hz: 10000000
+      power_peripheral: gpio_epd_power
+    peripherals:
+      - name: spi_master
+
+  - name: fs_sdcard
+    type: fs_fat
+    sub_type: spi
+    init_skip: true
+    peripherals:
+      - spi_name: spi_master
+    config:
+      mount_point: /sdcard
+      vfs_config:
+        format_if_mount_failed: false
+        max_files: 5
+        allocation_unit_size: 16384
+      sub_config:
+        frequency: SDMMC_FREQ_DEFAULT
+        cs_gpio_num: 4
+
+  - name: button_power
+    type: button
+    sub_type: gpio
+    config:
+      active_level: 0
+    peripherals:
+      - gpio_name: gpio_key_power
+
+  - name: key_alias_confirm
+    type: custom
+    init_skip: true
+    config:
+      primary: power
+      alias: confirm
+
+  - name: button_prev
+    type: button
+    sub_type: gpio
+    config:
+      active_level: 0
+    peripherals:
+      - gpio_name: gpio_key_prev
+
+  - name: button_next
+    type: button
+    sub_type: gpio
+    config:
+      active_level: 0
+    peripherals:
+      - gpio_name: gpio_key_next
+
+  - name: lcd_touch
+    type: lcd_touch
+    sub_type: i2c
+    chip: gt911
+    init_skip: true
+    dependencies:
+      espressif/esp_lcd_touch_gt911: ^1.2.2
+    config:
+      io_i2c_config:
+        lcd_cmd_bits: 16
+        scl_speed_hz: 400000
+      touch_config:
+        x_max: 960
+        y_max: 540
+        rst_gpio_num: -1
+        int_gpio_num: 36
+        flags:
+          swap_xy: true
+          mirror_x: false
+          mirror_y: true
+    peripherals:
+      - i2c_name: i2c_master
+        i2c_addr:
+          - 186
+          - 40
+
+  - name: battery
+    type: custom
+    init_skip: true
+    config:
+      adc_gpio_num: 35
+      channel: 7
+      divider_ratio: 2.0
+    peripherals:
+      - name: adc_battery

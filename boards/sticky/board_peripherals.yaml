@@ -1,0 +1,109 @@
+# Sticky
+peripherals:
+  - name: gpio_power_hold
+    type: gpio
+    role: io
+    config:
+      pin: 45
+      mode: GPIO_MODE_OUTPUT
+      default_level: 1
+
+  - name: gpio_power_hold_aux
+    type: gpio
+    role: io
+    config:
+      pin: 46
+      mode: GPIO_MODE_OUTPUT
+      default_level: 1
+
+  - name: gpio_charge_enable
+    type: gpio
+    role: io
+    config:
+      pin: 39
+      mode: GPIO_MODE_OUTPUT
+      default_level: 0
+
+  - name: gpio_sd_power
+    type: gpio
+    role: io
+    config:
+      pin: 10
+      mode: GPIO_MODE_OUTPUT
+      default_level: 1
+
+  - name: gpio_epd_power
+    type: gpio
+    role: io
+    config:
+      pin: 47
+      mode: GPIO_MODE_OUTPUT
+      default_level: 0
+
+  - name: spi_master
+    type: spi
+    role: master
+    config:
+      spi_bus_config:
+        spi_port: SPI2_HOST
+        sclk_io_num: 13
+        mosi_io_num: 14
+        miso_io_num: 12
+        max_transfer_sz: 4096
+
+  - name: gpio_key_power
+    type: gpio
+    role: io
+    config:
+      pin: 4
+      mode: GPIO_MODE_INPUT
+      pull_up: true
+
+  - name: gpio_key_prev
+    type: gpio
+    role: io
+    config:
+      pin: 5
+      mode: GPIO_MODE_INPUT
+      pull_up: true
+
+  - name: gpio_key_next
+    type: gpio
+    role: io
+    config:
+      pin: 6
+      mode: GPIO_MODE_INPUT
+      pull_up: true
+
+  - name: gpio_charge_status
+    type: gpio
+    role: io
+    config:
+      pin: 40
+      mode: GPIO_MODE_INPUT
+
+  - name: i2c_master
+    type: i2c
+    role: master
+    config:
+      port: 0
+      pins:
+        sda: 3
+        scl: 2
+
+  - name: gpio_touch_power
+    type: gpio
+    role: io
+    config:
+      pin: 42
+      mode: GPIO_MODE_OUTPUT
+      default_level: 1
+
+  - name: i2c_aux
+    type: i2c
+    role: master
+    config:
+      port: 1
+      pins:
+        sda: 1
+        scl: 0

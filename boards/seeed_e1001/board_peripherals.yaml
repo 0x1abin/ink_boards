@@ -1,0 +1,79 @@
+# Seeed reTerminal E1001
+peripherals:
+  - name: gpio_divider_enable
+    type: gpio
+    role: io
+    config:
+      pin: 21
+      mode: GPIO_MODE_OUTPUT
+      default_level: 1
+
+  - name: gpio_sd_power
+    type: gpio
+    role: io
+    config:
+      pin: 16
+      mode: GPIO_MODE_OUTPUT
+      default_level: 1
+
+  - name: spi_master
+    type: spi
+    role: master
+    config:
+      spi_bus_config:
+        spi_port: SPI2_HOST
+        sclk_io_num: 7
+        mosi_io_num: 9
+        miso_io_num: 8
+        max_transfer_sz: 4096
+
+  - name: gpio_key_power
+    type: gpio
+    role: io
+    config:
+      pin: 3
+      mode: GPIO_MODE_INPUT
+      pull_up: true
+
+  - name: gpio_key_prev
+    type: gpio
+    role: io
+    config:
+      pin: 4
+      mode: GPIO_MODE_INPUT
+      pull_up: true
+
+  - name: gpio_key_next
+    type: gpio
+    role: io
+    config:
+      pin: 5
+      mode: GPIO_MODE_INPUT
+      pull_up: true
+
+  - name: adc_battery
+    type: adc
+    role: oneshot
+    config:
+      unit_id: ADC_UNIT_1
+      channel_id: 0
+      atten: ADC_ATTEN_DB_12
+      bit_width: ADC_BITWIDTH_12
+
+  - name: i2c_master
+    type: i2c
+    role: master
+    config:
+      port: 0
+      pins:
+        sda: 19
+        scl: 20
+
+  - name: i2c_aux
+    type: i2c
+    role: master
+    config:
+      port: 1
+      pins:
+        sda: 39
+        scl: 40

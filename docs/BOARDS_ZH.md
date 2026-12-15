@@ -1,6 +1,6 @@
 # 板型目录与维护流程
 
-[English](BOARDS.md) · [板型列表](../README_ZH.md) · [引脚与上电时序](hardware.md)
+[English](BOARDS.md) · [板型列表](../README_ZH.md) · [引脚与上电时序](READERS.md)
 
 ## 目录约定
 
@@ -23,7 +23,7 @@
 
 ## 从旧布局切换
 
-- Git 依赖、组件路径和四个选板命令保持不变。直接访问板文件的脚本改用 `boards/<board_id>/`。
+- Git 依赖、组件路径和已有选板命令保持不变。直接访问板文件的脚本改用 `boards/<board_id>/`。
 - 如果在自己的应用里保存过旧的生成结果，更新组件后重新运行 `idf.py bmgr -b <board_id>`，刷新引用的源码路径。手动扫描可使用 `idf.py bmgr -b xteink_x4 -c /path/to/ink_boards/boards`。
 - 原测试工程移至 [ci/test_app/](../ci/test_app/)。从这个目录执行 `idf.py bmgr -b xteink_x4` 和 `idf.py build`。
 

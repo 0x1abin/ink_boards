@@ -1,0 +1,162 @@
+# Metalio E-Ink 4
+devices:
+  - name: board_power
+    type: custom
+    init_skip: false
+    chip: tca9555
+    config:
+      address_7bit: 0x20
+      scl_speed_hz: 400000
+      amp_select: 1
+      amp_enable: 4
+      screen_sd: 5
+      main_power: 6
+      volume_down: 7
+      volume_up: 8
+      touch_reset: 9
+      power_pulse: 11
+    peripherals:
+      - name: i2c_master
+
+  - name: epd
+    type: custom
+    init_skip: true
+    config:
+      width: 800
+      height: 480
+      controller_candidates:
+        - ssd1677
+      mirror_x: false
+      mirror_y: false
+      cs_gpio_num: 45
+      dc_gpio_num: 13
+      rst_gpio_num: 18
+      busy_gpio_num: 9
+      clock_hz: 10000000
+    peripherals:
+      - name: spi_master
+
+  - name: fs_sdcard
+    type: fs_fat
+    sub_type: sdmmc
+    init_skip: true
+    depends_on:
+      - board_power
+    config:
+      mount_point: /sdcard
+      vfs_config:
+        format_if_mount_failed: false
+        max_files: 5
+        allocation_unit_size: 16384
+      sub_config:
+        frequency: SDMMC_FREQ_DEFAULT
+        slot: SDMMC_HOST_SLOT_1
+        bus_width: 1
+        slot_flags: SDMMC_SLOT_FLAG_INTERNAL_PULLUP
+        pins:
+          clk: 38
+          cmd: 40
+          d0: 39
+
+  - name: button_power
+    type: button
+    sub_type: gpio
+    config:
+      active_level: 0
+    peripherals:
+      - gpio_name: gpio_key_power
+
+  - name: button_confirm
+    type: button
+    sub_type: gpio
+    config:
+      active_level: 0
+    peripherals:
+      - gpio_name: gpio_key_confirm
+
+  - name: touch
+    type: custom
+    init_skip: true
+    chip: cst816s
+    config:
+      address_7bit: 0x15
+      scl_speed_hz: 400000
+      irq_gpio_num: 1
+      rst_gpio_num: -1
+      irq_active_low: true
+      swap_xy: true
+      flip_x: false
+      flip_y: true
+      home_key: true
+      x_min: 0
+      x_max: 799
+      y_min: 0
+      y_max: 479
+    peripherals:
+      - name: i2c_master
+
+  - name: battery
+    type: custom
+    init_skip: true
+    chip: bq27220
+    config:
+      address_7bit: 0x55
+      scl_speed_hz: 400000
+      design_capacity_mah: 0
+    peripherals:
+      - name: i2c_master
+
+  - name: rtc
+    type: custom
+    init_skip: true
+    chip: pcf8563
+    config:
+      address_7bit: 0x51
+      scl_speed_hz: 400000
+    peripherals:
+      - name: i2c_master
+
+  - name: imu
+    type: custom
+    init_skip: true
+    chip: sc7a20h
+    config:
+      address_7bit: 0x19
+      scl_speed_hz: 400000
+      swap_xy: false
+      flip_x: false
+      flip_y: false
+    peripherals:
+      - name: i2c_master
+
+  - name: audio
+    type: custom
+    init_skip: true
+    chip: metalio_module
+    config:
+      bclk_gpio_num: 6
+      lrclk_gpio_num: 43
+      dout_gpio_num: 7
+      mclk_gpio_num: -1
+      enable_gpio_num: -1
+      amp_enable_gpio_num: -1
+      active_high: true
+
+  - name: microphone
+    type: custom
+    init_skip: true
+    chip: metaliomodule
+    config:
+      clock_gpio_num: -1
+      shared_audio_clock: true
+      data_gpio_num: 17
+      enable_gpio_num: -1
+      active_high: true
+
+  - name: haptic
+    type: custom
+    init_skip: true
+    config:
+      motor_gpio_num: 44
+      active_high: true
+      pwm_hz: 20000

@@ -1,0 +1,64 @@
+# Murphy M3
+peripherals:
+  - name: spi_master
+    type: spi
+    role: master
+    config:
+      spi_bus_config:
+        spi_port: SPI2_HOST
+        sclk_io_num: 4
+        mosi_io_num: 3
+        miso_io_num: -1
+        max_transfer_sz: 4096
+
+  - name: gpio_key_power
+    type: gpio
+    role: io
+    config:
+      pin: 0
+      mode: GPIO_MODE_INPUT
+      pull_up: true
+
+  - name: gpio_key_prev
+    type: gpio
+    role: io
+    config:
+      pin: 1
+      mode: GPIO_MODE_INPUT
+      pull_up: true
+
+  - name: gpio_key_next
+    type: gpio
+    role: io
+    config:
+      pin: 2
+      mode: GPIO_MODE_INPUT
+      pull_up: true
+
+  - name: i2c_master
+    type: i2c
+    role: master
+    config:
+      port: 0
+      pins:
+        sda: 13
+        scl: 12
+
+  - name: adc_battery
+    type: adc
+    role: oneshot
+    config:
+      unit_id: ADC_UNIT_1
+      channel_id: 8
+      atten: ADC_ATTEN_DB_12
+      bit_width: ADC_BITWIDTH_12
+
+  - name: pwm_brightness
+    type: ledc
+    config:
+      gpio_num: 48
+      channel: LEDC_CHANNEL_0
+      timer_sel: LEDC_TIMER_0
+      freq_hz: 25000
+      duty_resolution: LEDC_TIMER_10_BIT
+      duty: 0

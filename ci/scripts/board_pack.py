@@ -83,36 +83,63 @@ def check(board):
 
     epd = d["epd"]
     require(epd["type"] == "custom" and epd.get("init_skip"), "panel must be passive")
-    require(epd["peripherals"] == [{"name": "spi_master"}], "wrong EPD bus")
-    require(epd["config"]["controller_candidates"], "missing panel candidates")
-    for key, pin in epd["config"].items():
-        if key.endswith("_gpio_num"):
-            claim(pin, f"epd.{key}")
-
-    sd = d["fs_sdcard"]
-    require(sd.get("init_skip") and sd["type"] == "fs_fat", "unexpected card automount")
-    require(sd["config"]["vfs_config"]["format_if_mount_failed"] is False, "unsafe format policy")
-    slot = sd["config"]["sub_config"]
-    if sd["sub_type"] == "spi":
-        claim(slot["cs_gpio_num"], "SD CS")
-        require(sd["peripherals"] == [{"spi_name": "spi_master"}], "wrong shared SD bus")
-    elif sd["sub_type"] == "sdmmc":
-        for key, pin in slot["pins"].items():
-            claim(pin, f"sdmmc.{key}")
-        require(slot["bus_width"] == 1 and "sd_power" in sd["depends_on"], "SD slot/rail")
-        require(p["gpio_sd_power"]["config"]["default_level"] == 1, "SD gate starts on")
-        require(d["sd_power"]["init_skip"], "SD rail requested on boot")
+    panel = epd["config"]
+    require(panel["controller_candidates"] and min(panel["width"], panel["height"]) > 0, "invalid panel")
+    if "d0_gpio_num" in panel:
+        require(not epd.get("peripherals"), "parallel panel cannot own SPI")
+        for signal in ["sph", "cl", "le", "spv", "ckv"] + [f"d{i}" for i in range(8)]:
+            require(panel[signal + "_gpio_num"] >= 0, f"missing parallel signal {signal}")
     else:
-        raise ValueError("unknown SD transport")
+        require(epd["peripherals"] == [{"name": "spi_master"}], "wrong EPD bus")
+        require(panel["clock_hz"] > 0 and panel["cs_gpio_num"] >= 0, "missing panel SPI settings")
+    for name, device in d.items():
+        if device["type"] != "custom":
+            continue
+        for key, pin in device["config"].items():
+            if not key.endswith("_gpio_num"):
+                continue
+            if (board.name, name, key) == ("onepage", "epd", "rst_gpio_num"):
+                require(pin == 27 and pins[pin] == "gpio_sd_power" and panel["reset_switches_sd"],
+                        "OnePage reset and SD supply must share GPIO27")
+            else:
+                claim(pin, f"{name}.{key}")
+
+    sd = d.get("fs_sdcard")
+    if board.name == "murphy_m3":
+        require(not sd and "unverified_sd" in d, "legacy M3 SD routing conflicts with I2S and I2C")
+    else:
+        require(sd and sd.get("init_skip") and sd["type"] == "fs_fat", "missing or automatic SD")
+        require(sd["config"]["vfs_config"]["format_if_mount_failed"] is False, "unsafe format policy")
+        slot = sd["config"]["sub_config"]
+        if sd["sub_type"] == "spi":
+            claim(slot["cs_gpio_num"], "SD CS")
+            host = "spi_card" if "spi_card" in p else "spi_master"
+            require(sd["peripherals"] == [{"spi_name": host}], "wrong SD bus")
+            require(p[host]["config"]["spi_bus_config"]["miso_io_num"] >= 0, "missing SD MISO")
+        elif sd["sub_type"] == "sdmmc":
+            width = slot["bus_width"]
+            require(width in (1, 4), "wrong SDMMC width")
+            required = {"clk", "cmd"} | {f"d{i}" for i in range(width)}
+            require(set(slot["pins"]) == required, "SDMMC bus width and pins disagree")
+            for key, pin in slot["pins"].items():
+                require(pin >= 0, "invalid SDMMC pin")
+                claim(pin, f"sdmmc.{key}")
+        else:
+            raise ValueError("unknown SD transport")
+        if board.name in {"xteink_x4_pro", "xteink_x4_classic", "murphy_m4"}:
+            require("sd_power" in sd["depends_on"] and d["sd_power"]["init_skip"], "SD rail")
+            require(p["gpio_sd_power"]["config"]["default_level"] == 1, "SD gate starts on")
 
     if "lcd_touch" in d:
         touch = d["lcd_touch"]
-        require(touch["init_skip"] and "touch_power" in touch["depends_on"], "touch sequencing")
+        require(touch["init_skip"], "touch requested on boot")
+        if "touch_power" in d:
+            require("touch_power" in touch["depends_on"], "touch sequencing")
         for key in ("rst_gpio_num", "int_gpio_num"):
             claim(touch["config"]["touch_config"][key], key)
 
-    if board.name in {"xteink_x3", "xteink_x4"}:
-        # ADC1 channel n maps to GPIOn for these two readers.
+    if info["chip"] == "esp32c3":
+        # ADC1 channel n maps to GPIOn for these readers.
         keys = d["key_ladders"]["config"]
         claim(keys["front_channel"], "front ADC")
         claim(keys["side_channel"], "side ADC")
@@ -124,6 +151,12 @@ def check(board):
                 (board / "sdkconfig.defaults.board").read_text(), "UART0 would drive panel CS")
     # Regression guards for reused pins with different electrical functions.
     expected = {
+        "onepage": {11: "gpio_usb_detect", 4: "key_ladders.front_gpio_num"},
+        "m5paper_v11": {35: "battery.adc_gpio_num", 39: "gpio_key_next"},
+        "metalio_eink4": {46: "gpio_sd_dat3", 44: "haptic.motor_gpio_num"},
+        "murphy_m4": {7: "epd.rst_gpio_num", 10: "gpio_sd_power"},
+        "eego_a4": {6: "gpio_revision_gate", 4: "gpio_power_hold"},
+        "xteink_x3_uc8279": {13: "gpio_sd_power", 20: "i2c_master.sda"},
         "xteink_x3": {13: "gpio_sd_power", 20: "i2c_master.sda"},
         "xteink_x4": {13: "gpio_power_hold", 20: "gpio_usb_detect"},
         "xteink_x4_pro": {5: "gpio_sd_power", 6: "epd.busy_gpio_num", 2: "gpio_touch_power"},

@@ -1,0 +1,37 @@
+# M5Stack Paper Mono
+peripherals:
+  - name: i2c_master
+    type: i2c
+    role: master
+    config:
+      port: 0
+      pins:
+        sda: 47
+        scl: 48
+
+  - name: spi_master
+    type: spi
+    role: master
+    config:
+      spi_bus_config:
+        spi_port: SPI2_HOST
+        sclk_io_num: 15
+        mosi_io_num: 14
+        miso_io_num: -1
+        max_transfer_sz: 4096
+
+  - name: gpio_key_prev
+    type: gpio
+    role: io
+    config:
+      pin: 2
+      mode: GPIO_MODE_INPUT
+      pull_up: true
+
+  - name: gpio_key_next
+    type: gpio
+    role: io
+    config:
+      pin: 3
+      mode: GPIO_MODE_INPUT
+      pull_up: true

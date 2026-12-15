@@ -1,0 +1,5 @@
+board: sticky
+chip: esp32s3
+version: 1.0.0
+description: Sticky (800x480 SSD1677)
+manufacturer: Sticky

@@ -1,0 +1,5 @@
+board: lilygo_t5s3
+chip: esp32s3
+version: 1.0.0
+description: LilyGo T5 S3 (960x540 ED047TC1)
+manufacturer: LilyGo

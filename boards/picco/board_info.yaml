@@ -1,0 +1,5 @@
+board: picco
+chip: esp32s3
+version: 1.0.0
+description: Onyx Picco / BOOX Tiles (800x480 SSD1677)
+manufacturer: Onyx

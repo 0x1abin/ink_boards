@@ -1,4 +1,6 @@
-# Reader bring-up and wiring
+# Xteink bring-up and wiring
+
+[All readers and special power sequences](READERS.md)
 
 [English overview](../README.md) · [中文接入](../README_ZH.md)
 
@@ -23,7 +25,7 @@ These are independent board descriptions assembled from public hardware referenc
 
 `fs_sdcard` is an opt-in BMGR FAT VFS device mounted at `/sdcard`. Both transports use the standard SD frequency and disable automatic formatting. A failed mount must be handled by the application. Do not mount the same slot with multiple filesystem stacks.
 
-**X3 and X4** share SPI2. Drive EPD CS and SD CS (GPIO12) high before any transfers. Allow the X3 SD supply to settle after power-up. With a card inserted, initialize it into SPI mode before sending the first panel transaction. Do not assume that a failed FAT mount made the bus safe for other devices. See the [ESP-IDF shared SPI initialization sequence](https://docs.espressif.com/projects/esp-idf/en/v5.5.4/esp32c3/api-reference/peripherals/sdspi_share.html#initialization-sequence).
+**X3 (both variants) and X4** share SPI2. Drive EPD CS and SD CS (GPIO12) high before any transfers. Allow the X3 SD supply to settle after power-up. With a card inserted, initialize it into SPI mode before sending the first panel transaction. Do not assume that a failed FAT mount made the bus safe for other devices. See the [ESP-IDF shared SPI initialization sequence](https://docs.espressif.com/projects/esp-idf/en/v5.5.4/esp32c3/api-reference/peripherals/sdspi_share.html#initialization-sequence).
 
 **X4 Pro and Classic** use SDMMC slot 1 with CLK41, CMD42 and D0 on GPIO40. The active-low SD power gate is GPIO5 on Pro and GPIO6 on Classic. The `sd_power` dependency drives the gate high for at least 80 ms and low for at least 120 ms on first mount. It stays low while mounted. Unmounting the final reference releases the dependency and turns the rail off. Close all files first.
 

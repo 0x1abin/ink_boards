@@ -1,0 +1,69 @@
+# OnePage
+peripherals:
+  - name: gpio_charge_enable
+    type: gpio
+    role: io
+    config:
+      pin: 10
+      mode: GPIO_MODE_OUTPUT
+      default_level: 1
+
+  - name: gpio_sd_power
+    type: gpio
+    role: io
+    config:
+      pin: 27
+      mode: GPIO_MODE_OUTPUT
+      default_level: 1
+
+  - name: gpio_usb_detect
+    type: gpio
+    role: io
+    config:
+      pin: 11
+      mode: GPIO_MODE_INPUT
+      pull_up: true
+
+  - name: spi_master
+    type: spi
+    role: master
+    config:
+      spi_bus_config:
+        spi_port: SPI2_HOST
+        sclk_io_num: 22
+        mosi_io_num: 23
+        miso_io_num: 24
+        max_transfer_sz: 4096
+
+  - name: gpio_key_power
+    type: gpio
+    role: io
+    config:
+      pin: 2
+      mode: GPIO_MODE_INPUT
+      pull_up: true
+
+  - name: gpio_key_prev
+    type: gpio
+    role: io
+    config:
+      pin: 6
+      mode: GPIO_MODE_INPUT
+      pull_up: true
+
+  - name: gpio_key_next
+    type: gpio
+    role: io
+    config:
+      pin: 9
+      mode: GPIO_MODE_INPUT
+      pull_up: true
+
+  - name: adc_keys
+    type: adc
+    role: oneshot
+    config:
+      unit_id: ADC_UNIT_1
+      channel_id: 2
+      atten: ADC_ATTEN_DB_12
+      bit_width: ADC_BITWIDTH_12

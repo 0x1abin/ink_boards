@@ -1,0 +1,5 @@
+board: onepage
+chip: esp32c61
+version: 1.0.0
+description: OnePage (800x480 SSD1677)
+manufacturer: OnePage

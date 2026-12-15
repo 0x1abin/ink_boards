@@ -1,0 +1,149 @@
+# EEGO A4
+devices:
+  - name: power_hold
+    type: power_ctrl
+    sub_type: gpio
+    peripherals:
+      - gpio_name: gpio_power_hold
+        active_level: 1
+
+  - name: sd_power
+    type: custom
+    init_skip: true
+    config:
+      probe_address_7bit: 0x62
+      settle_ms: 120
+    peripherals:
+      - name: i2c_master
+
+  - name: epd
+    type: custom
+    init_skip: true
+    config:
+      width: 768
+      height: 552
+      controller_candidates:
+        - uc8279c
+      mirror_x: false
+      mirror_y: false
+      cs_gpio_num: 21
+      dc_gpio_num: 14
+      rst_gpio_num: 13
+      busy_gpio_num: 41
+      clock_hz: 20000000
+    peripherals:
+      - name: spi_master
+
+  - name: fs_sdcard
+    type: fs_fat
+    sub_type: spi
+    init_skip: true
+    depends_on:
+      - sd_power
+    peripherals:
+      - spi_name: spi_card
+    config:
+      mount_point: /sdcard
+      vfs_config:
+        format_if_mount_failed: false
+        max_files: 5
+        allocation_unit_size: 16384
+      sub_config:
+        frequency: SDMMC_FREQ_DEFAULT
+        cs_gpio_num: 47
+
+  - name: button_power
+    type: button
+    sub_type: gpio
+    config:
+      active_level: 1
+    peripherals:
+      - gpio_name: gpio_key_power
+
+  - name: button_prev
+    type: button
+    sub_type: gpio
+    config:
+      active_level: 0
+    peripherals:
+      - gpio_name: gpio_key_prev
+
+  - name: button_next
+    type: button
+    sub_type: gpio
+    config:
+      active_level: 0
+    peripherals:
+      - gpio_name: gpio_key_next
+
+  - name: power_status
+    type: custom
+    init_skip: true
+    config:
+      charge_active_high: true
+      usb_active_high: true
+      shared_signal: false
+
+  - name: touch
+    type: custom
+    init_skip: true
+    chip: gslx680
+    config:
+      address_7bit: 0x40
+      scl_speed_hz: 400000
+      irq_gpio_num: -1
+      rst_gpio_num: 3
+      irq_active_low: false
+      swap_xy: false
+      flip_x: false
+      flip_y: false
+      home_key: true
+      x_min: 12
+      x_max: 779
+      y_min: 28
+      y_max: 553
+    peripherals:
+      - name: i2c_master
+
+  - name: battery
+    type: custom
+    init_skip: true
+    chip: cw2015
+    config:
+      address_7bit: 0x62
+      scl_speed_hz: 400000
+      design_capacity_mah: 0
+    peripherals:
+      - name: i2c_master
+
+  - name: battery_fallback
+    type: custom
+    init_skip: true
+    config:
+      adc_gpio_num: 10
+      channel: 9
+      divider_ratio: 1.559
+    peripherals:
+      - name: adc_battery
+
+  - name: rtc
+    type: custom
+    init_skip: true
+    chip: pcf8563
+    config:
+      address_7bit: 0x51
+      scl_speed_hz: 400000
+    peripherals:
+      - name: i2c_master
+
+  - name: frontlight
+    type: custom
+    init_skip: true
+    chip: lm3630a
+    config:
+      address_7bit: 0x36
+      scl_speed_hz: 400000
+      enable_gpio_num: 12
+      channels: 2
+    peripherals:
+      - name: i2c_master

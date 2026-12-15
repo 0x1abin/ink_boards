@@ -1,0 +1,5 @@
+board: m5paper_v11
+chip: esp32
+version: 1.0.0
+description: M5Stack M5Paper v1.1 (960x540 IT8951)
+manufacturer: M5Stack

@@ -1,0 +1,5 @@
+board: silkscreen
+chip: esp32s3
+version: 1.0.0
+description: Silkscreen legacy (De-Link) (800x480 SSD1677)
+manufacturer: Silkscreen

@@ -1,0 +1,200 @@
+# Sticky
+devices:
+  - name: power_hold
+    type: power_ctrl
+    sub_type: gpio
+    peripherals:
+      - gpio_name: gpio_power_hold
+        active_level: 1
+
+  - name: power_hold_aux
+    type: power_ctrl
+    sub_type: gpio
+    peripherals:
+      - gpio_name: gpio_power_hold_aux
+        active_level: 1
+
+  - name: charge_enable
+    type: power_ctrl
+    sub_type: gpio
+    peripherals:
+      - gpio_name: gpio_charge_enable
+        active_level: 0
+
+  - name: sd_power
+    type: power_ctrl
+    sub_type: gpio
+    peripherals:
+      - gpio_name: gpio_sd_power
+        active_level: 1
+
+  - name: epd
+    type: custom
+    init_skip: true
+    config:
+      width: 800
+      height: 480
+      controller_candidates:
+        - ssd1677
+        - ssd2677
+      mirror_x: false
+      mirror_y: false
+      cs_gpio_num: 15
+      dc_gpio_num: 16
+      rst_gpio_num: 17
+      busy_gpio_num: 18
+      clock_hz: 20000000
+      power_peripheral: gpio_epd_power
+    peripherals:
+      - name: spi_master
+
+  - name: fs_sdcard
+    type: fs_fat
+    sub_type: spi
+    init_skip: true
+    peripherals:
+      - spi_name: spi_master
+    config:
+      mount_point: /sdcard
+      vfs_config:
+        format_if_mount_failed: false
+        max_files: 5
+        allocation_unit_size: 16384
+      sub_config:
+        frequency: SDMMC_FREQ_DEFAULT
+        cs_gpio_num: 8
+
+  - name: button_power
+    type: button
+    sub_type: gpio
+    config:
+      active_level: 0
+    peripherals:
+      - gpio_name: gpio_key_power
+
+  - name: key_alias_confirm
+    type: custom
+    init_skip: true
+    config:
+      primary: power
+      alias: confirm
+
+  - name: button_prev
+    type: button
+    sub_type: gpio
+    config:
+      active_level: 0
+    peripherals:
+      - gpio_name: gpio_key_prev
+
+  - name: button_next
+    type: button
+    sub_type: gpio
+    config:
+      active_level: 0
+    peripherals:
+      - gpio_name: gpio_key_next
+
+  - name: power_status
+    type: custom
+    init_skip: true
+    config:
+      charge_active_high: false
+      usb_active_high: true
+      shared_signal: false
+
+  - name: touch_power
+    type: power_ctrl
+    sub_type: gpio
+    peripherals:
+      - gpio_name: gpio_touch_power
+        active_level: 1
+
+  - name: lcd_touch
+    type: lcd_touch
+    sub_type: i2c
+    chip: gt911
+    init_skip: true
+    depends_on:
+      - touch_power
+    dependencies:
+      espressif/esp_lcd_touch_gt911: ^1.2.2
+    config:
+      io_i2c_config:
+        lcd_cmd_bits: 16
+        scl_speed_hz: 400000
+      touch_config:
+        x_max: 800
+        y_max: 480
+        rst_gpio_num: 41
+        int_gpio_num: 21
+        flags:
+          swap_xy: true
+          mirror_x: true
+          mirror_y: true
+    peripherals:
+      - i2c_name: i2c_master
+        i2c_addr:
+          - 186
+          - 40
+
+  - name: battery
+    type: custom
+    init_skip: true
+    chip: bq27220
+    config:
+      address_7bit: 0x55
+      scl_speed_hz: 400000
+      design_capacity_mah: 0
+    peripherals:
+      - name: i2c_aux
+
+  - name: rtc
+    type: custom
+    init_skip: true
+    chip: pcf8563
+    config:
+      address_7bit: 0x51
+      scl_speed_hz: 400000
+    peripherals:
+      - name: i2c_aux
+
+  - name: imu
+    type: custom
+    init_skip: true
+    chip: lsm6ds3
+    config:
+      address_7bit: 0x6a
+      scl_speed_hz: 400000
+      swap_xy: true
+      flip_x: false
+      flip_y: false
+    peripherals:
+      - name: i2c_aux
+
+  - name: environment
+    type: custom
+    init_skip: true
+    chip: sht40
+    config:
+      address_7bit: 0x44
+      scl_speed_hz: 400000
+    peripherals:
+      - name: i2c_aux
+
+  - name: buzzer
+    type: custom
+    init_skip: true
+    config:
+      pwm_gpio_num: 48
+
+  - name: microphone
+    type: custom
+    init_skip: true
+    chip: pdm
+    config:
+      clock_gpio_num: 19
+      shared_audio_clock: false
+      data_gpio_num: 20
+      enable_gpio_num: 38
+      active_high: true

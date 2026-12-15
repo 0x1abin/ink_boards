@@ -1,0 +1,44 @@
+# M5Stack PaperS3
+peripherals:
+  - name: spi_card
+    type: spi
+    role: master
+    config:
+      spi_bus_config:
+        spi_port: SPI2_HOST
+        sclk_io_num: 39
+        mosi_io_num: 38
+        miso_io_num: 40
+        max_transfer_sz: 4096
+
+  - name: gpio_charge_status
+    type: gpio
+    role: io
+    config:
+      pin: 4
+      mode: GPIO_MODE_INPUT
+
+  - name: gpio_usb_detect
+    type: gpio
+    role: io
+    config:
+      pin: 5
+      mode: GPIO_MODE_INPUT
+
+  - name: i2c_master
+    type: i2c
+    role: master
+    config:
+      port: 0
+      pins:
+        sda: 41
+        scl: 42
+
+  - name: adc_battery
+    type: adc
+    role: oneshot
+    config:
+      unit_id: ADC_UNIT_1
+      channel_id: 2
+      atten: ADC_ATTEN_DB_12
+      bit_width: ADC_BITWIDTH_12

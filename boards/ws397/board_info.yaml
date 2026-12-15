@@ -1,0 +1,5 @@
+board: ws397
+chip: esp32s3
+version: 1.0.0
+description: Waveshare ESP32-S3-ePaper-3.97 (800x480 SSD1677)
+manufacturer: Waveshare

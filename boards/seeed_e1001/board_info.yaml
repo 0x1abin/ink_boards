@@ -1,0 +1,5 @@
+board: seeed_e1001
+chip: esp32s3
+version: 1.0.0
+description: Seeed reTerminal E1001 (800x480 UC8179)
+manufacturer: Seeed

@@ -1,0 +1,77 @@
+# Silkscreen legacy (De-Link)
+devices:
+  - name: epd
+    type: custom
+    init_skip: true
+    config:
+      width: 800
+      height: 480
+      controller_candidates:
+        - ssd1677
+      mirror_x: false
+      mirror_y: false
+      cs_gpio_num: 21
+      dc_gpio_num: 4
+      rst_gpio_num: 5
+      busy_gpio_num: 6
+      clock_hz: 20000000
+    peripherals:
+      - name: spi_master
+
+  - name: fs_sdcard
+    type: fs_fat
+    sub_type: sdmmc
+    init_skip: true
+    config:
+      mount_point: /sdcard
+      vfs_config:
+        format_if_mount_failed: false
+        max_files: 5
+        allocation_unit_size: 16384
+      sub_config:
+        frequency: SDMMC_FREQ_DEFAULT
+        slot: SDMMC_HOST_SLOT_1
+        bus_width: 4
+        slot_flags: SDMMC_SLOT_FLAG_INTERNAL_PULLUP
+        pins:
+          clk: 39
+          cmd: 40
+          d0: 38
+          d1: 48
+          d2: 42
+          d3: 41
+
+  - name: button_power
+    type: button
+    sub_type: gpio
+    config:
+      active_level: 1
+    peripherals:
+      - gpio_name: gpio_key_power
+
+  - name: key_ladders
+    type: custom
+    init_skip: true
+    config:
+      front_channel: 0
+      side_channel: 1
+      front_gpio_num: 1
+      side_gpio_num: 2
+      right_max: 750
+      left_max: 2090
+      confirm_max: 3100
+      back_max: 3900
+      next_max: 1120
+      prev_max: 3900
+    peripherals:
+      - name: adc_keys
+
+  - name: unverified_mux
+    type: custom
+    init_skip: true
+    config:
+      battery_adc: 4
+      brightness_pwm: 5
+      conflicts_with: epd_dc_and_reset
+      pwm_hz: 20000
+      resolution_bits: 8

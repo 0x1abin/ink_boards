@@ -1,0 +1,152 @@
+# LilyGo T5 S3
+devices:
+  - name: power_hold
+    type: power_ctrl
+    sub_type: gpio
+    peripherals:
+      - gpio_name: gpio_power_hold
+        active_level: 1
+
+  - name: io_expander
+    type: custom
+    init_skip: true
+    chip: pca9535
+    config:
+      address_7bit: 0x20
+      scl_speed_hz: 400000
+      irq_gpio_num: 38
+      radio_enable: 0
+      epd_oe: 8
+      epd_mode: 9
+      button: 10
+      power_up: 11
+      vcom: 12
+      wakeup: 13
+      power_good: 14
+      interrupt: 15
+    peripherals:
+      - name: i2c_master
+
+  - name: epd_pmic
+    type: custom
+    init_skip: true
+    chip: tps65185
+    config:
+      address_7bit: 0x68
+      scl_speed_hz: 400000
+    peripherals:
+      - name: i2c_master
+
+  - name: epd
+    type: custom
+    init_skip: true
+    config:
+      width: 960
+      height: 540
+      controller_candidates:
+        - ed047tc1
+      mirror_x: false
+      mirror_y: false
+      d0_gpio_num: 5
+      d1_gpio_num: 6
+      d2_gpio_num: 7
+      d3_gpio_num: 15
+      d4_gpio_num: 16
+      d5_gpio_num: 17
+      d6_gpio_num: 18
+      d7_gpio_num: 8
+      sph_gpio_num: 41
+      cl_gpio_num: 4
+      le_gpio_num: 42
+      spv_gpio_num: 45
+      ckv_gpio_num: 48
+      oe_gpio_num: -1
+      power_gpio_num: -1
+
+  - name: fs_sdcard
+    type: fs_fat
+    sub_type: spi
+    init_skip: true
+    peripherals:
+      - spi_name: spi_card
+    config:
+      mount_point: /sdcard
+      vfs_config:
+        format_if_mount_failed: false
+        max_files: 5
+        allocation_unit_size: 16384
+      sub_config:
+        frequency: SDMMC_FREQ_DEFAULT
+        cs_gpio_num: 12
+
+  - name: button_power
+    type: button
+    sub_type: gpio
+    config:
+      active_level: 0
+    peripherals:
+      - gpio_name: gpio_key_power
+
+  - name: lcd_touch
+    type: lcd_touch
+    sub_type: i2c
+    chip: gt911
+    init_skip: true
+    dependencies:
+      espressif/esp_lcd_touch_gt911: ^1.2.2
+    config:
+      io_i2c_config:
+        lcd_cmd_bits: 16
+        scl_speed_hz: 400000
+      touch_config:
+        x_max: 960
+        y_max: 540
+        rst_gpio_num: 9
+        int_gpio_num: 3
+        flags:
+          swap_xy: true
+          mirror_x: false
+          mirror_y: true
+    peripherals:
+      - i2c_name: i2c_master
+        i2c_addr:
+          - 186
+          - 40
+
+  - name: battery
+    type: custom
+    init_skip: true
+    chip: bq27220
+    config:
+      address_7bit: 0x55
+      scl_speed_hz: 400000
+      design_capacity_mah: 1500
+    peripherals:
+      - name: i2c_master
+
+  - name: charger
+    type: custom
+    init_skip: true
+    chip: bq25896
+    config:
+      address_7bit: 0x6b
+      scl_speed_hz: 400000
+    peripherals:
+      - name: i2c_master
+
+  - name: rtc
+    type: custom
+    init_skip: true
+    chip: pcf8563
+    config:
+      address_7bit: 0x51
+      scl_speed_hz: 400000
+    peripherals:
+      - name: i2c_master
+
+  - name: frontlight_brightness
+    type: ledc_ctrl
+    config:
+      default_percent: 0
+    peripherals:
+      - ledc_name: pwm_brightness
