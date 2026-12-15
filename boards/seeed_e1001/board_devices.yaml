@@ -18,10 +18,10 @@ devices:
     type: custom
     init_skip: true
     config:
+      bus: spi
       width: 800
       height: 480
-      controller_candidates:
-        - uc8179
+      controller_candidates: [uc8179]
       mirror_x: false
       mirror_y: false
       cs_gpio_num: 10
@@ -84,7 +84,7 @@ devices:
     init_skip: true
     config:
       adc_gpio_num: 1
-      channel: 0
+      adc_channel: 0
       divider_ratio: 2.0
     peripherals:
       - name: adc_battery

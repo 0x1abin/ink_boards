@@ -32,11 +32,10 @@ devices:
     type: custom
     init_skip: true
     config:
+      bus: spi
       width: 800
       height: 480
-      controller_candidates:
-        - ssd1677
-        - ssd2677
+      controller_candidates: [ssd1677, ssd2677]
       mirror_x: false
       mirror_y: false
       cs_gpio_num: 15
@@ -115,10 +114,9 @@ devices:
     sub_type: i2c
     chip: gt911
     init_skip: true
-    depends_on:
-      - touch_power
+    depends_on: [touch_power]
     dependencies:
-      espressif/esp_lcd_touch_gt911: ^1.2.2
+      espressif/esp_lcd_touch_gt911: "^1.2.2"
     config:
       io_i2c_config:
         lcd_cmd_bits: 16
@@ -134,9 +132,7 @@ devices:
           mirror_y: true
     peripherals:
       - i2c_name: i2c_master
-        i2c_addr:
-          - 186
-          - 40
+        i2c_addr: [0xba, 0x28]
 
   - name: battery
     type: custom

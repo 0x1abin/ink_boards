@@ -2,14 +2,10 @@
 
 #include <stdint.h>
 #include "esp_bit_defs.h"
-#include "dev_custom.h"
+#include "power_device.h"
 #include "driver/i2c_master.h"
-#include "esp_board_periph.h"
 #include "esp_check.h"
 #include "esp_log.h"
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
-#include "gen_board_device_custom.h"
 
 // A short-lived control transaction on a BMGR-owned bus. No second bus driver.
 typedef esp_err_t (*ink_action_t)(i2c_master_dev_handle_t, const void *, bool);
@@ -17,6 +13,9 @@ typedef esp_err_t (*ink_action_t)(i2c_master_dev_handle_t, const void *, bool);
 static inline esp_err_t ink_control(const char *bus_name, uint8_t addr, uint32_t hz,
                                    ink_action_t action, const void *cfg, bool enable)
 {
+    if (!bus_name || !action || !cfg || addr > 0x7f || !hz) {
+        return ESP_ERR_INVALID_ARG;
+    }
     void *bus = NULL;
     esp_err_t err = esp_board_periph_ref_handle(bus_name, &bus);
     if (err != ESP_OK) {
@@ -36,14 +35,16 @@ static inline esp_err_t ink_control(const char *bus_name, uint8_t addr, uint32_t
             err = removed;
         }
     }
-    esp_err_t released = esp_board_periph_unref_handle(bus_name);
-    return err == ESP_OK ? released : err;
+    return ink_release(bus_name, err);
 }
 
 // Register pairs on IO expanders are little endian. Modify only the owned bits.
 static inline esp_err_t ink_update(i2c_master_dev_handle_t dev, uint8_t reg, int bytes,
                                    uint16_t mask, uint16_t value)
 {
+    if (bytes != 1 && bytes != 2) {
+        return ESP_ERR_INVALID_ARG;
+    }
     uint8_t data[3] = {reg, 0, 0};
     esp_err_t err = i2c_master_transmit_receive(dev, &reg, 1, data + 1, bytes, 100);
     if (err != ESP_OK) {
@@ -59,24 +60,15 @@ static inline esp_err_t ink_update(i2c_master_dev_handle_t dev, uint8_t reg, int
     return i2c_master_transmit(dev, data, bytes + 1, 100);
 }
 
-static inline void ink_delay(unsigned ms)
-{
-    vTaskDelay(pdMS_TO_TICKS(ms) + 1);
-}
-
-// BMGR keeps the selected configuration alive. Its address uniquely identifies
-// each rail, even when several rails are on the same physical expander.
-#define INK_POWER_DEVICE(id, control)                                                \
-    static int id##_on(void *cfg, int size, void **out)                              \
-    {                                                                                 \
-        if (!cfg || !out || size != (int)sizeof(dev_custom_##id##_config_t)) {        \
-            return ESP_ERR_INVALID_ARG;                                               \
-        }                                                                             \
-        esp_err_t result = control(cfg, true);                                        \
-        if (result == ESP_OK) {                                                       \
-            *out = cfg;                                                               \
-        }                                                                             \
-        return result;                                                                \
-    }                                                                                 \
+// BMGR keeps the selected config alive. It uniquely identifies each rail.
+#define INK_I2C_POWER(id, control)                                                    \
+    static int id##_start(const dev_custom_##id##_config_t *cfg, void **out)          \
+    {                                                                                \
+        esp_err_t err = control(cfg, true);                                          \
+        if (err == ESP_OK) {                                                         \
+            *out = (void *)cfg;                                                      \
+        }                                                                            \
+        return err;                                                                  \
+    }                                                                                \
     static int id##_off(void *cfg) { return control(cfg, false); }                    \
-    CUSTOM_DEVICE_IMPLEMENT(id, id##_on, id##_off)
+    INK_POWER_DEVICE(id, id##_start, id##_off)

@@ -1,4 +1,6 @@
 version: "0.1.0"
+license: MIT
+targets: [esp32, esp32c3, esp32c61, esp32s3]
 description: "E-paper reader board definitions for ESP Board Manager"
 url: https://github.com/0x1abin/ink_boards
 repository: https://github.com/0x1abin/ink_boards.git
@@ -13,7 +15,15 @@ files:
   exclude:
     - ".git/**/*"
     - ".github/**/*"
-    - "ci/**/*"
+    - "tests/**/*"
     - "scripts/**/*"
     - "dist/**/*"
     - "**/__pycache__/**/*"
+    - "**/build*/**/*"
+    - "**/managed_components/**/*"
+    - "**/components/gen_bmgr_codes/**/*"
+    - "**/sdkconfig"
+    - "**/sdkconfig.old"
+    - "**/dependencies.lock"
+    - "**/*.pyc"
+    - "**/.DS_Store"

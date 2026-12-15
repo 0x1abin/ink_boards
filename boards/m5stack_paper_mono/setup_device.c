@@ -1,5 +1,5 @@
 #include "esp_board_device.h"
-#include "../../include/ink_i2c.h"
+#include "../../include/internal/i2c_control.h"
 
 typedef struct {
     int enable_bit;
@@ -18,10 +18,10 @@ static esp_err_t switch_rail(i2c_master_dev_handle_t dev, const void *raw, bool 
     if (on) {
         ESP_RETURN_ON_ERROR(ink_update(dev, 0x13, 2, mask, 0), "mono", "drive");
         ESP_RETURN_ON_ERROR(ink_update(dev, 0x03, 2, mask, mask), "mono", "direction");
-        ink_delay(rail->settle_ms);
+        ink_wait_ms(rail->settle_ms);
         if (reset) {
             ESP_RETURN_ON_ERROR(ink_update(dev, 0x05, 2, reset, reset), "mono", "reset release");
-            ink_delay(10);
+            ink_wait_ms(10);
         }
     }
     return ESP_OK;
@@ -43,8 +43,7 @@ static esp_err_t mono_switch(const char *name, mono_rail_t rail, bool on)
     if (err == ESP_OK) {
         err = ink_control(name, addr, io->scl_speed_hz, switch_rail, &rail, on);
     }
-    esp_err_t released = esp_board_periph_unref_handle(name);
-    return err == ESP_OK ? released : err;
+    return ink_release(name, err);
 }
 
 #define MONO_RAIL(id)                                                                   \
@@ -53,7 +52,7 @@ static esp_err_t mono_switch(const char *name, mono_rail_t rail, bool on)
         mono_rail_t rail = {cfg->enable_bit, cfg->reset_bit, cfg->settle_ms};             \
         return mono_switch(cfg->peripheral_name, rail, on);                              \
     }                                                                                    \
-    INK_POWER_DEVICE(id, id##_switch)
+    INK_I2C_POWER(id, id##_switch)
 
 MONO_RAIL(sd_power);
 MONO_RAIL(epd_power);

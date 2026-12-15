@@ -4,10 +4,10 @@ devices:
     type: custom
     init_skip: true
     config:
+      bus: spi
       width: 800
       height: 480
-      controller_candidates:
-        - ssd1677
+      controller_candidates: [ssd1677]
       mirror_x: false
       mirror_y: false
       cs_gpio_num: 21
@@ -49,6 +49,7 @@ devices:
     peripherals:
       - gpio_name: gpio_key_power
 
+  # Inclusive raw ADC thresholds.
   - name: key_ladders
     type: custom
     init_skip: true
@@ -57,12 +58,12 @@ devices:
       side_channel: 1
       front_gpio_num: 1
       side_gpio_num: 2
-      right_max: 750
-      left_max: 2090
-      confirm_max: 3100
-      back_max: 3900
-      next_max: 1120
-      prev_max: 3900
+      right_max_raw: 750
+      left_max_raw: 2090
+      confirm_max_raw: 3100
+      back_max_raw: 3900
+      next_max_raw: 1120
+      prev_max_raw: 3900
     peripherals:
       - name: adc_keys
 

@@ -74,10 +74,10 @@ devices:
     type: custom
     init_skip: true
     config:
+      bus: spi
       width: 800
       height: 480
-      controller_candidates:
-        - ssd1677
+      controller_candidates: [ssd1677]
       mirror_x: true
       mirror_y: true
       cs_gpio_num: 16
@@ -92,8 +92,7 @@ devices:
     type: fs_fat
     sub_type: sdmmc
     init_skip: true
-    depends_on:
-      - sd_power
+    depends_on: [sd_power]
     config:
       mount_point: /sdcard
       vfs_config:

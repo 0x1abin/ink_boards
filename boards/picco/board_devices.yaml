@@ -18,11 +18,10 @@ devices:
     type: custom
     init_skip: true
     config:
+      bus: spi
       width: 800
       height: 480
-      controller_candidates:
-        - ssd1677
-        - ssd2677
+      controller_candidates: [ssd1677, ssd2677]
       mirror_x: false
       mirror_y: false
       cs_gpio_num: 18
@@ -114,7 +113,7 @@ devices:
     init_skip: true
     chip: sgm41562
     config:
-      address_7bit: 0x3
+      address_7bit: 0x03
       scl_speed_hz: 400000
     peripherals:
       - name: i2c_master
@@ -124,7 +123,7 @@ devices:
     init_skip: true
     config:
       adc_gpio_num: 1
-      channel: 0
+      adc_channel: 0
       divider_ratio: 2.0
     peripherals:
       - name: adc_battery

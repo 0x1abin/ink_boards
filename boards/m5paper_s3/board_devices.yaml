@@ -13,10 +13,10 @@ devices:
     type: custom
     init_skip: true
     config:
+      bus: parallel_8bit
       width: 960
       height: 540
-      controller_candidates:
-        - ed047tc1
+      controller_candidates: [ed047tc1]
       mirror_x: false
       mirror_y: false
       d0_gpio_num: 6
@@ -65,7 +65,7 @@ devices:
     chip: gt911
     init_skip: true
     dependencies:
-      espressif/esp_lcd_touch_gt911: ^1.2.2
+      espressif/esp_lcd_touch_gt911: "^1.2.2"
     config:
       io_i2c_config:
         lcd_cmd_bits: 16
@@ -81,16 +81,14 @@ devices:
           mirror_y: true
     peripherals:
       - i2c_name: i2c_master
-        i2c_addr:
-          - 186
-          - 40
+        i2c_addr: [0xba, 0x28]
 
   - name: battery
     type: custom
     init_skip: true
     config:
       adc_gpio_num: 3
-      channel: 2
+      adc_channel: 2
       divider_ratio: 2.0
     peripherals:
       - name: adc_battery

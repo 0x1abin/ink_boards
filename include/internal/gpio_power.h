@@ -1,10 +1,6 @@
 #pragma once
 
-#include <stdint.h>
-#include "dev_custom.h"
-#include "esp_board_periph.h"
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
+#include "power_device.h"
 #include "periph_gpio.h"
 
 // One static context per power dependency. BMGR owns the reference count.
@@ -13,17 +9,9 @@ typedef struct {
     gpio_num_t pin;
 } ink_rail_t;
 
-static void ink_wait_ms(uint32_t ms)
-{
-    // The first tick can be partial. Never shorten a required off/settle time.
-    if (ms) {
-        vTaskDelay(pdMS_TO_TICKS(ms) + 1);
-    }
-}
-
 static int ink_rail_on(ink_rail_t *rail, const char *name, int off_ms, int settle_ms, void **out)
 {
-    if (!out || !name || off_ms < 0 || settle_ms < 0) {
+    if (!rail || !out || !name || off_ms < 0 || settle_ms < 0) {
         return ESP_ERR_INVALID_ARG;
     }
     void *raw = NULL;
@@ -44,8 +32,7 @@ static int ink_rail_on(ink_rail_t *rail, const char *name, int off_ms, int settl
     }
     if (err != ESP_OK) {
         (void)gpio_set_level(rail->pin, 1);
-        (void)esp_board_periph_unref_handle(name);
-        return err;
+        return ink_release(name, err);
     }
     ink_wait_ms(settle_ms);
     *out = rail;
@@ -61,3 +48,12 @@ static int ink_rail_off(void *handle)
     esp_err_t err = gpio_set_level(rail->pin, 1);
     return err == ESP_OK ? esp_board_periph_unref_handle(rail->name) : err;
 }
+
+#define INK_ACTIVE_LOW_POWER(id)                                                     \
+    static int id##_start(const dev_custom_##id##_config_t *cfg, void **out)          \
+    {                                                                                \
+        static ink_rail_t rail;                                                      \
+        return ink_rail_on(&rail, cfg->peripheral_name, cfg->off_ms,                  \
+                           cfg->settle_ms, out);                                     \
+    }                                                                                \
+    INK_POWER_DEVICE(id, id##_start, ink_rail_off)

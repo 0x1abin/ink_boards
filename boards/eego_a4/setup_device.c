@@ -1,6 +1,6 @@
 #include "driver/gpio.h"
 #include "periph_gpio.h"
-#include "../../include/ink_i2c.h"
+#include "../../include/internal/i2c_control.h"
 
 static esp_err_t gate(const dev_custom_sd_power_config_t *cfg, bool on)
 {
@@ -22,9 +22,8 @@ static esp_err_t gate(const dev_custom_sd_power_config_t *cfg, bool on)
     const periph_gpio_handle_t *gpio = handle;
     esp_err_t err = gpio_set_level(gpio->gpio_num, !switched);
     if (switched && err == ESP_OK) {
-        ink_delay(cfg->settle_ms);
+        ink_wait_ms(cfg->settle_ms);
     }
-    esp_err_t released = esp_board_periph_unref_handle("gpio_revision_gate");
-    return err == ESP_OK ? released : err;
+    return ink_release("gpio_revision_gate", err);
 }
-INK_POWER_DEVICE(sd_power, gate);
+INK_I2C_POWER(sd_power, gate);

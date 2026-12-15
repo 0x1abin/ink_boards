@@ -1,12 +1,8 @@
 #!/usr/bin/env python3
 """Regenerate the board indexes in both READMEs from the validated board pack."""
 import argparse
-from pathlib import Path
-import sys
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "ci/scripts"))
-from board_pack import board_dirs, check
+from board_pack import ROOT, catalog
 
 START = "<!-- BEGIN SUPPORTED BOARDS -->"
 END = "<!-- END SUPPORTED BOARDS -->"
@@ -41,7 +37,7 @@ def row(info, peripherals, devices, zh):
 
     extras = [devices[k]["chip"].upper() for k in ("battery", "rtc", "imu", "audio")
               if devices.get(k, {}).get("chip")]
-    if "channel" in devices.get("battery", {}).get("config", {}):
+    if "adc_channel" in devices.get("battery", {}).get("config", {}):
         extras.append("电池 ADC" if zh else "Battery ADC")
     if "gpio_usb_detect" in peripherals:
         extras.append("USB 检测" if zh else "USB detect")
@@ -57,7 +53,7 @@ def row(info, peripherals, devices, zh):
             extras.append(model.upper())
     if "unverified_mux" in devices:
         extras.append("前光与电池引脚待核" if zh else "Light and battery pins unverified")
-    display = "8-bit" if "d0_gpio_num" in panel else "SPI"
+    display = "8-bit" if panel["bus"] == "parallel_8bit" else "SPI"
     display += " / " + ", ".join(c.upper() for c in panel["controller_candidates"])
     return " | ".join([f"[{name}](boards/{name}/)", chip, f"{panel['width']} × {panel['height']}",
                        display, storage, " + ".join(inputs) or "—", ("、" if zh else ", ").join(extras) or "—"])
@@ -67,7 +63,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="fail on outdated indexes")
     args = parser.parse_args()
-    boards = [check(path) for path in board_dirs()]
+    boards = list(catalog().values())
     boards.sort(key=lambda board: (board[0]["chip"], board[0]["board"]))
     for filename, zh in [("README.md", False), ("README_ZH.md", True)]:
         path = ROOT / filename

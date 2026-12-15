@@ -6,3 +6,9 @@
 **/dependencies.lock
 __pycache__/
 .DS_Store
+/dist/
+**/build-*/
+**/sdkconfig.*.old
+**/.pytest_cache/
+**/.cache/
+*.pyc

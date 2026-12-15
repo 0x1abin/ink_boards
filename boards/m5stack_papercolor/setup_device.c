@@ -1,4 +1,4 @@
-#include "../../include/ink_i2c.h"
+#include "../../include/internal/i2c_control.h"
 
 static esp_err_t switch_panel(i2c_master_dev_handle_t dev, const void *raw, bool on)
 {
@@ -16,4 +16,4 @@ static esp_err_t pm1_power(const dev_custom_epd_power_config_t *cfg, bool on)
     return ink_control(cfg->peripheral_name, cfg->address_7bit, cfg->scl_speed_hz,
                        switch_panel, cfg, on);
 }
-INK_POWER_DEVICE(epd_power, pm1_power);
+INK_I2C_POWER(epd_power, pm1_power);

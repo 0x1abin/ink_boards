@@ -1,0 +1,3 @@
+config INK_BOARDS_EPD_PARALLEL_8BIT
+    bool
+    default y

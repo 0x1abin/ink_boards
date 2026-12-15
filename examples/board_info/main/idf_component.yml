@@ -1,0 +1,5 @@
+dependencies:
+  espressif/esp_board_manager: "0.7.6"
+  0x1abin/ink_boards:
+    version: "0.1.0"
+    override_path: ../../..

@@ -7,6 +7,7 @@ peripherals:
       pin: 1
       mode: GPIO_MODE_OUTPUT
       default_level: 1
+
   # Active-low. Only the SD mount dependency pulses this gate.
   - name: gpio_sd_power
     type: gpio
@@ -15,6 +16,7 @@ peripherals:
       pin: 5
       mode: GPIO_MODE_OUTPUT
       default_level: 1
+
   # GT911 rail, active-low. Leave off until touch is requested.
   - name: gpio_touch_power
     type: gpio
@@ -59,6 +61,7 @@ peripherals:
       pin: 3
       mode: GPIO_MODE_INPUT
       pull_up: true
+
   - name: gpio_key_prev
     type: gpio
     role: io
@@ -66,6 +69,7 @@ peripherals:
       pin: 0
       mode: GPIO_MODE_INPUT
       pull_up: true
+
   - name: gpio_key_next
     type: gpio
     role: io

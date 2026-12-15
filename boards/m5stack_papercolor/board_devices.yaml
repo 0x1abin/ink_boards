@@ -15,10 +15,10 @@ devices:
     type: custom
     init_skip: true
     config:
+      bus: spi
       width: 400
       height: 600
-      controller_candidates:
-        - ed2208
+      controller_candidates: [ed2208]
       mirror_x: false
       mirror_y: false
       cs_gpio_num: 44

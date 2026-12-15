@@ -20,10 +20,10 @@ devices:
     type: custom
     init_skip: true
     config:
+      bus: spi
       width: 768
       height: 552
-      controller_candidates:
-        - uc8279c
+      controller_candidates: [uc8279c]
       mirror_x: false
       mirror_y: false
       cs_gpio_num: 21
@@ -38,8 +38,7 @@ devices:
     type: fs_fat
     sub_type: spi
     init_skip: true
-    depends_on:
-      - sd_power
+    depends_on: [sd_power]
     peripherals:
       - spi_name: spi_card
     config:
@@ -121,7 +120,7 @@ devices:
     init_skip: true
     config:
       adc_gpio_num: 10
-      channel: 9
+      adc_channel: 9
       divider_ratio: 1.559
     peripherals:
       - name: adc_battery

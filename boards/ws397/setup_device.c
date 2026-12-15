@@ -1,4 +1,4 @@
-#include "../../include/ink_i2c.h"
+#include "../../include/internal/i2c_control.h"
 
 static esp_err_t switch_panel(i2c_master_dev_handle_t dev, const void *raw, bool on)
 {
@@ -12,7 +12,7 @@ static esp_err_t switch_panel(i2c_master_dev_handle_t dev, const void *raw, bool
     }
     ESP_RETURN_ON_ERROR(ink_update(dev, 0x90, 1, 4, on ? 4 : 0), "ws397", "ALDO3 enable");
     if (on) {
-        ink_delay(100);
+        ink_wait_ms(100);
     }
     return ESP_OK;
 }
@@ -22,4 +22,4 @@ static esp_err_t axp_power(const dev_custom_epd_power_config_t *cfg, bool on)
     return ink_control(cfg->peripheral_name, cfg->address_7bit, cfg->scl_speed_hz,
                        switch_panel, cfg, on);
 }
-INK_POWER_DEVICE(epd_power, axp_power);
+INK_I2C_POWER(epd_power, axp_power);

@@ -1,15 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 — Initial release
 
-- Added 16 reader profiles including a dedicated UC8279d X3, ESP32 and ESP32-C61 targets, parallel EPD data, dedicated SD SPI and 4-bit SDMMC.
-- Added board-specific power handling, shared GT911 support and validation of the different bus layouts. See [bring-up limits](docs/READERS.md).
-
-- Moved reader definitions to `boards/<board_id>/` and shared headers to `include/`. Reselect the same board to update generated paths.
-- Moved the inspection app to `ci/test_app/`. The build matrix and both README catalogs now follow the board manifests.
-
-## 0.1.0 — 2026-12-15
-
-- Added Xteink X3, X4, X4 Pro and X4 Classic board descriptions for ESP Board Manager 0.7.6.
-- Added per-board card wiring, optional SDMMC power sequencing, GT911 factory and dual-channel frontlight control on X4 Pro.
-- Added a board inspection example and checks for pin collisions, unsafe card defaults, generated component metadata and board selection.
+- 20 selectable e-paper profiles covering ESP32, ESP32-C3, ESP32-C61 and ESP32-S3, including the dedicated X3 UC8279d variant.
+- SPI and 8-bit parallel panel descriptions, shared and dedicated SDSPI, 1-bit and 4-bit SDMMC, optional GT911 touch and board-specific rail control.
+- A standalone [board inspection example](examples/board_info/) and [configuration reference](API.md) for ESP Board Manager 0.7.6 with ESP-IDF 5.5.4.
+- Automated wiring checks, generated configuration verification, per-profile builds and package tests. Physical hardware validation remains pending. See [known limits](docs/READERS.md).

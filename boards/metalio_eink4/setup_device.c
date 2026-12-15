@@ -1,4 +1,4 @@
-#include "../../include/ink_i2c.h"
+#include "../../include/internal/i2c_control.h"
 
 static esp_err_t start_expander(i2c_master_dev_handle_t dev, const void *raw, bool enabled)
 {
@@ -13,9 +13,9 @@ static esp_err_t start_expander(i2c_master_dev_handle_t dev, const void *raw, bo
     ESP_RETURN_ON_ERROR(ink_update(dev, 6, 2, outputs | inputs, inputs), "metalio", "direction");
     ESP_RETURN_ON_ERROR(ink_update(dev, 4, 2, inputs, 0), "metalio", "polarity");
     ESP_RETURN_ON_ERROR(ink_update(dev, 2, 2, screen, screen), "metalio", "screen/SD");
-    ink_delay(10);
+    ink_wait_ms(10);
     ESP_RETURN_ON_ERROR(ink_update(dev, 2, 2, reset, reset), "metalio", "touch release");
-    ink_delay(120);
+    ink_wait_ms(120);
     return ESP_OK;
 }
 
@@ -28,4 +28,4 @@ static esp_err_t metalio_power(const dev_custom_board_power_config_t *cfg, bool 
     return ink_control(cfg->peripheral_name, cfg->address_7bit, cfg->scl_speed_hz,
                        start_expander, cfg, true);
 }
-INK_POWER_DEVICE(board_power, metalio_power);
+INK_I2C_POWER(board_power, metalio_power);

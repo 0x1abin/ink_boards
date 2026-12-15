@@ -1,12 +1,52 @@
 # Ink Boards
 
-[English](README.md) · [硬件说明与资料来源](docs/hardware.md) · [目录管理](docs/BOARDS_ZH.md) · [测试工程](ci/test_app)
+[English](README.md) · [配置接口](API.md) · [板型差异](docs/READERS.md) · [变更记录](CHANGELOG.md)
 
-Ink Boards 是面向电子纸阅读器的独立 ESP-IDF 板级组件。仓库根目录注册一个组件，参考 [Waveshare 的板包布局](https://github.com/waveshareteam/waveshare_boards)，每个型号在 `boards/<board_id>/` 维护硬件描述。应用可以自行选择墨水屏驱动、图形框架和固件。
+Ink Boards 是面向电子纸阅读器的 ESP-IDF 组件，提供 20 份可由 [ESP Board Manager](https://github.com/espressif/esp-board-manager)（BMGR）直接选择的板级配置。选板后，应用可以获取总线、引脚、供电时序和设备配置，自行选择屏幕驱动、波形、图形库和刷新策略。
+
+**硬件验证状态**　板型数据来自公开资料。CI 覆盖配置检查和编译，真机验证仍待完成。刷机前请核对实物版本。
+
+## 快速接入
+
+激活 ESP-IDF 5.5.4 环境。在应用的 `main/idf_component.yml` 中声明两个依赖。以下 Registry 和 Git 标签示例在 v0.1.0 发布后可用，发布前请使用本地路径。
+
+```yaml
+dependencies:
+  espressif/esp_board_manager: "0.7.6"
+  0x1abin/ink_boards: "0.1.0"
+```
+
+通过 Git 接入时，用下面的配置替换 `dependencies` 下的板包依赖。
+
+```yaml
+  ink_boards:
+    git: https://github.com/0x1abin/ink_boards.git
+    version: v0.1.0
+```
+
+本地开发时，将路径指向仓库根目录。相对路径以清单所在目录为起点。
+
+```yaml
+  ink_boards:
+    path: /path/to/ink_boards
+```
+
+在应用根目录执行以下命令，按下表替换芯片和板名。Git 或 Registry 首次接入时，先在独立构建目录解析依赖，确保首次选板能发现板包，同时给正式构建保留板级默认配置。使用本地路径可跳过 `reconfigure` 这一步。
+
+```sh
+python -m pip install esp-bmgr-assist==0.8.4
+export IDF_TARGET=esp32c3
+idf.py -B build-bootstrap -D SDKCONFIG=build-bootstrap/sdkconfig reconfigure
+idf.py bmgr -l
+idf.py bmgr -b xteink_x4
+idf.py build
+```
+
+BMGR 将选板结果、Kconfig 默认值和 C 配置表写入 `components/gen_bmgr_codes/`。更新板包或修改 YAML 后请重新选板。并行构建时各用独立的应用目录。
 
 ## 板型列表
 
-按 [20 份硬件配置](docs/READERS.md)独立选板，含 X3 的 UC8279d 版本。屏幕驱动与波形、非 GT911 的触控协议、音频编解码和传感器读数由应用提供。Murphy M3 的 SD 接线和旧版 Silkscreen 的前光、电池引脚有冲突，暂不驱动。
+X3 的 UC8279d 批次可以单独选板。表中的帧尺寸可能与面板物理方向不同，适配限制见[各板上电与接线说明](docs/READERS.md)。
 
 <!-- BEGIN SUPPORTED BOARDS -->
 
@@ -35,51 +75,34 @@ Ink Boards 是面向电子纸阅读器的独立 ESP-IDF 板级组件。仓库根
 
 <!-- END SUPPORTED BOARDS -->
 
-[CI](.github/workflows/ci.yml) 使用 BMGR 0.7.6 和 ESP-IDF 5.5.4 为每个型号构建测试工程，硬件功能仍需真机验证。表中电量计、RTC、IMU、ADC 键值和屏幕属于可读取的硬件描述。应用负责具体驱动和校准。请按实际型号选板，尤其要区分 X4、X4 Pro 和 X4 Classic。
+## 使用示例
 
-## 直接接入应用
-
-建议在激活的 ESP-IDF 5.5.4 环境中开始。在应用的 `main/idf_component.yml` 中声明两个独立依赖。
-
-```yaml
-dependencies:
-  espressif/esp_board_manager: "0.7.6"
-  ink_boards:
-    git: https://github.com/0x1abin/ink_boards.git
-    version: main
-```
-
-正式构建建议用提交 SHA 固定版本。本地调试可将 `ink_boards` 下的 git 和 version 两项替换为 `path: /path/to/ink_boards`。相对路径以清单所在目录为基准。
+保持 ESP-IDF 环境已激活，从仓库根目录构建 [board_info](examples/board_info/)。
 
 ```sh
-python -m pip install esp-bmgr-assist
-idf.py bmgr -l
-idf.py bmgr -b xteink_x4
-idf.py build
-```
-
-BMGR 根据板名生成目标芯片、Kconfig 默认值和 C 配置表。生成目录在应用的 `components/gen_bmgr_codes/`。修改 YAML 后需重新选板，并行构建时使用独立工作目录。需要手动指定板包时执行 `idf.py bmgr -b xteink_x4 -c /path/to/ink_boards/boards`。
-
-## 运行方式
-
-1. 启动时尽早调用 `esp_board_manager_init()` 并检查关键外设句柄。上电保持、共享 SPI 和休眠恢复规则见[硬件说明](docs/hardware.md)。
-2. 通过 `esp_board_manager_get_device_config("epd", &raw)` 读取屏幕参数，将结果视为 `gen_board_device_custom.h` 中的 `const dev_custom_epd_config_t *`。SPI 屏通过 `peripheral_name` 获取总线句柄。LilyGo T5 S3 与 PaperS3 使用并口，直接读取 D0–D7 和控制信号。业务驱动仅挂载自己的 SPI 设备。
-3. 根据实际批次选择屏幕控制器。`controller_candidates` 仅描述候选型号，具体探测、BUSY 时序、波形和刷新策略由屏幕驱动负责。
-4. SD 卡和触控按需启用。使用 `esp_board_manager_init_device_by_name("fs_sdcard")` 挂载存储。GT911 触控使用同一接口传入 `"lcd_touch"`。应用关闭相关资源后，再调用对应的反初始化接口。挂载失败不会自动格式化。
-
-## 本地验证
-
-从本仓库根目录运行以下命令，可用本地板包构建[示例应用](ci/test_app/main/board_info.c)。示例打印所选板型、屏幕参数和控制器候选项，在 C3 上还会采样两组按键。默认不挂卡、不探屏、不刷新。
-
-```sh
-python -m pip install PyYAML esp-bmgr-assist
-python ci/scripts/board_pack.py
-python scripts/update_supported_boards_table.py --check
-cd ci/test_app
+cd examples/board_info
+export IDF_TARGET=esp32s3
 idf.py bmgr -b xteink_x4_pro
 idf.py build
-cd ../..
-python ci/scripts/board_pack.py --generator ci/test_app/managed_components/espressif__esp_board_manager/gen_bmgr_config_codes.py
 ```
 
-新增板型时，按[目录管理说明](docs/BOARDS_ZH.md)创建 `boards/<board_id>/`，运行 `python scripts/update_supported_boards_table.py` 更新中英文板型表。CI 从 YAML 读取板名和芯片，自动增加构建任务。
+示例初始化板级资源，打印屏幕配置和候选控制器，在 C3 上还会采样两组按键。默认不挂卡、不探屏、不刷新。[配置接口说明](API.md)介绍了如何接入显示驱动和按需初始化设备。
+
+## 硬件限制
+
+- X3、X4、X4 Pro 和 X4 Classic 的电源引脚用途不同，接入前请阅读[接线与供电说明](docs/hardware.md)。
+- 共享 SPI 时，先将两个片选拉高。有卡时先让卡进入 SPI 模式，再访问屏幕。OnePage 的屏幕复位与 SD 供电共用引脚。Murphy M3 的存储和旧版 Silkscreen 的前光、电池冲突引脚保持停用。
+- GT911 使用 BMGR 按需加载的触控驱动。其他触控协议、传感器、音频与 ADC 校准由应用负责。
+
+## 开发与维护
+
+每个板型在 `boards/<board_id>/` 下直接维护 YAML。[CI](https://github.com/0x1abin/ink_boards/blob/main/.github/workflows/ci.yml) 按板型分别构建示例。参阅[新增板型指南](docs/BOARDS_ZH.md)和[发布检查清单](docs/RELEASE.md)。
+
+```sh
+python -m pip install PyYAML==6.0.3
+python scripts/board_pack.py
+python scripts/update_supported_boards_table.py --check
+python -m unittest discover -s tests -v
+```
+
+[MIT](LICENSE) © 2026 0x1abin · [第三方声明](docs/THIRD_PARTY.md)

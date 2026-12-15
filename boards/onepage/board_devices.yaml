@@ -18,10 +18,10 @@ devices:
     type: custom
     init_skip: true
     config:
+      bus: spi
       width: 800
       height: 480
-      controller_candidates:
-        - ssd1677
+      controller_candidates: [ssd1677]
       mirror_x: false
       mirror_y: false
       cs_gpio_num: 25
@@ -103,7 +103,7 @@ devices:
     init_skip: true
     config:
       adc_gpio_num: 5
-      channel: 3
+      adc_channel: 3
       divider_ratio: 2.0
     peripherals:
       - name: adc_keys

@@ -51,6 +51,7 @@ void app_main(void)
     void *raw = NULL;
     ESP_ERROR_CHECK(esp_board_manager_get_device_config("epd", &raw));
     const dev_custom_epd_config_t *epd = raw;
+    ESP_LOGI(TAG, "Panel bus=%s mirror_x=%d mirror_y=%d", epd->bus, epd->mirror_x, epd->mirror_y);
 #if CONFIG_ESP_BOARD_DEV_FS_FAT_SUB_SPI_SUPPORT
     ESP_ERROR_CHECK(esp_board_manager_get_device_config("fs_sdcard", &raw));
     const dev_fs_fat_config_t *card = raw;
@@ -59,7 +60,7 @@ void app_main(void)
 #if CONFIG_IDF_TARGET_ESP32C3
     sample_keys();
 #endif
-#if CONFIG_ESP_BOARD_LILYGO_T5S3 || CONFIG_ESP_BOARD_M5PAPER_S3
+#if CONFIG_INK_BOARDS_EPD_PARALLEL_8BIT
     ESP_LOGI(TAG, "%s (%s): %dx%d, parallel EPD D0=%d D7=%d CL=%d",
              info.name, info.chip, epd->width, epd->height, epd->d0_gpio_num,
              epd->d7_gpio_num, epd->cl_gpio_num);

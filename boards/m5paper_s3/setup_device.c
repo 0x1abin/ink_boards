@@ -1,1 +1,1 @@
-#include "../../include/gt911_factory.h"
+#include "../../include/internal/gt911_factory.h"

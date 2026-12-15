@@ -54,12 +54,14 @@ if (err == ESP_OK) {
 
 ## Validation checklist
 
+For every run, record the board ID and PCB revision, component commit, ESP-IDF and BMGR versions, panel marking and power source. Record each result as passed, failed, untested or inapplicable. Keep the boot log and the measurements with the record. Use the [per-reader notes](READERS.md) for models outside the Xteink family.
+
 1. Confirm the chip target, console and memory options in the final sdkconfig.
 2. Check boot on battery, release of the power key and wake from the intended sleep state.
-3. Run the inspection example and confirm the expected SPI handle and ID. Check idle chip selects with a logic analyzer.
-4. Exercise card absence, insertion, mount failure, unmount and repeated mount cycles. On C3 verify alternating screen updates and SD reads.
+3. Run the inspection example and confirm the selected board, target and frame dimensions. On SPI panels check the host and idle chip selects. For parallel panels check data order, control signals and external power sequencing.
+4. For boards with storage, exercise card absence, insertion, mount failure, unmount and repeated mount cycles. On shared buses verify alternating screen updates and SD reads. Check the power gate across failures and remounts. Keep conflicting lines inactive on M3 and legacy Silkscreen.
 5. Confirm panel identity, BUSY behavior, full refresh and partial refresh with the selected display driver.
-6. Check every physical input, touch corners, both frontlight channels and sleep current where applicable.
+6. Check every physical input, ADC thresholds, touch corners, frontlight channels, charger status and sleep current where applicable.
 
 ## Hardware references
 

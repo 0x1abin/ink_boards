@@ -1,12 +1,52 @@
 # Ink Boards
 
-[简体中文](README_ZH.md) · [Hardware notes](docs/hardware.md) · [Board layout](docs/BOARDS.md) · [Test app](ci/test_app)
+[简体中文](README_ZH.md) · [Configuration API](API.md) · [Hardware notes](docs/READERS.md) · [Changelog](CHANGELOG.md)
 
-A standalone collection of e-paper reader board definitions for [ESP Board Manager](https://github.com/espressif/esp-board-manager). This repository is an **ESP-IDF component at its root**. Each reader lives in `boards/<board_id>/` following the [Waveshare board pack](https://github.com/waveshareteam/waveshare_boards) layout. The application chooses the panel driver, graphics stack and firmware.
+Ink Boards is an ESP-IDF component with 20 e-paper reader profiles for [ESP Board Manager](https://github.com/espressif/esp-board-manager) (BMGR). Select a board at build time to get its buses, pins, power sequences and device configuration. Your application supplies the display driver, waveforms, graphics and refresh policy.
+
+**Hardware status** · Profiles are based on published references. CI checks configuration and compilation. Physical validation is pending. Check your exact board revision before flashing.
+
+## Quick start
+
+Use ESP-IDF 5.5.4 in an activated shell. In your application's `main/idf_component.yml`, declare both dependencies. The Registry and tag examples require v0.1.0 to be published. A local checkout works before publication.
+
+```yaml
+dependencies:
+  espressif/esp_board_manager: "0.7.6"
+  0x1abin/ink_boards: "0.1.0"
+```
+
+For Git, replace the Registry entry with the following dependency under `dependencies`.
+
+```yaml
+  ink_boards:
+    git: https://github.com/0x1abin/ink_boards.git
+    version: v0.1.0
+```
+
+For a local checkout, use the component root. Relative paths start at the manifest directory.
+
+```yaml
+  ink_boards:
+    path: /path/to/ink_boards
+```
+
+Run from the application root. Replace both the chip and the board ID using the catalog below. For Git or Registry dependencies, resolve the pack before the first board scan. The separate bootstrap directory keeps the application’s first `sdkconfig` available for board defaults. Skip the `reconfigure` line for a local path.
+
+```sh
+python -m pip install esp-bmgr-assist==0.8.4
+export IDF_TARGET=esp32c3
+idf.py -B build-bootstrap -D SDKCONFIG=build-bootstrap/sdkconfig reconfigure
+idf.py bmgr -l
+idf.py bmgr -b xteink_x4
+idf.py build
+```
+
+Reselect after editing YAML or updating the pack. BMGR writes the selection, Kconfig defaults and C tables to `components/gen_bmgr_codes/`. Use separate application directories for parallel builds.
 
 ## Board catalog
 
-See the [bring-up matrix](docs/READERS.md) for 20 selectable profiles including the UC8279d X3. Applications supply display waveforms, non-GT911 touch protocols, audio and sensor drivers. Conflicting M3 card and legacy Silkscreen light/battery lines are kept inactive.
+The X3 has a separate UC8279d profile. Frame dimensions can differ from physical panel orientation. See the [bring-up matrix](docs/READERS.md) for model-specific limits.
 
 <!-- BEGIN SUPPORTED BOARDS -->
 
@@ -35,51 +75,34 @@ See the [bring-up matrix](docs/READERS.md) for 20 selectable profiles including 
 
 <!-- END SUPPORTED BOARDS -->
 
-The [CI workflow](.github/workflows/ci.yml) builds the test app for each board with BMGR 0.7.6 and ESP-IDF 5.5.4. Hardware validation is pending. Select the exact model. Several power, display and key pins have different roles on adjacent models.
+## Inspect a board
 
-## Use in an ESP-IDF application
-
-Start with ESP-IDF 5.5.4 in an activated shell. Add the two dependencies to the application's `main/idf_component.yml`.
-
-```yaml
-dependencies:
-  espressif/esp_board_manager: "0.7.6"
-  ink_boards:
-    git: https://github.com/0x1abin/ink_boards.git
-    version: main
-```
-
-Use a commit SHA in place of `main` for reproducible releases. For local development, replace the Git and version fields under `ink_boards` with `path: /path/to/ink_boards`. The directory name and dependency key help BMGR discover the board pack.
+Build the [board_info example](examples/board_info/) from a checkout using the same activated shell.
 
 ```sh
-python -m pip install esp-bmgr-assist
-idf.py bmgr -l
-idf.py bmgr -b xteink_x4
-idf.py build
-```
-
-The board selector generates the target, Kconfig defaults and C tables under the application's `components/gen_bmgr_codes/`. Rerun selection after editing YAML. Use a separate working directory for each parallel build. If needed, use `idf.py bmgr -b xteink_x4 -c /path/to/ink_boards/boards` to scan a local checkout explicitly.
-
-## What the pack provides
-
-- BMGR initializes the described buses, GPIOs and standard devices. Check the handles you need after initialization. SD and touch are opt-in.
-- Read the panel wiring from `esp_board_manager_get_device_config("epd", &raw)` as `const dev_custom_epd_config_t *` from `gen_board_device_custom.h`. On SPI panels, `peripheral_name` selects an existing `periph_spi_handle_t`. Attach to its `spi_port` without reinitializing the bus. For LilyGo T5 S3 and PaperS3 read the parallel D0–D7 and control signals instead.
-- `controller_candidates` is a list of possible panel variants. The application selects or detects the actual silicon and implements BUSY handling, waveforms and refresh. Battery, RTC, IMU and key-ladder records provide configuration only.
-- Read the [startup and storage rules](docs/hardware.md) before driving a panel. The included [board_info example](ci/test_app/main/board_info.c) reports configuration without mounting media, probing the panel or sending refresh commands.
-
-## Develop a board
-
-Add `boards/<board_id>/` following the [board layout guide](docs/BOARDS.md). Run `python scripts/update_supported_boards_table.py` to update both indexes. CI discovers the board and its target from the YAML files.
-
-```sh
-python -m pip install PyYAML esp-bmgr-assist
-python ci/scripts/board_pack.py
-python scripts/update_supported_boards_table.py --check
-cd ci/test_app
+cd examples/board_info
+export IDF_TARGET=esp32s3
 idf.py bmgr -b xteink_x4_pro
 idf.py build
-cd ../..
-python ci/scripts/board_pack.py --generator ci/test_app/managed_components/espressif__esp_board_manager/gen_bmgr_config_codes.py
 ```
 
-The optional generator check uses temporary application directories. Use a dedicated BMGR checkout for concurrent jobs because BMGR also regenerates its own Kconfig menu. Do not commit generated tables or a consumer's sdkconfig.
+The example initializes the board, prints the EPD configuration and controller candidates, and samples the C3 key ladders. It leaves storage unmounted and does not probe or refresh the panel. Use [the configuration API](API.md) to attach a display driver and request optional devices.
+
+## Hardware limits
+
+- Check [Xteink wiring and power](docs/hardware.md) before using any X3 or X4 variant. The same GPIO can hold the whole board on one model and control card power on another.
+- On shared SPI, ensure both chip selects are high and bring an inserted card into SPI mode before panel traffic. OnePage shares reset and SD power. Murphy M3 storage and legacy Silkscreen light/battery conflicts remain disabled.
+- GT911 uses BMGR's optional touch driver. Other touch protocols, sensors, audio and ADC calibration belong to the application.
+
+## Development
+
+Follow the [board layout guide](docs/BOARDS.md) and [release checklist](docs/RELEASE.md). Each profile is editable YAML under `boards/<board_id>/`. The [CI workflow](https://github.com/0x1abin/ink_boards/blob/main/.github/workflows/ci.yml) builds the example for every profile.
+
+```sh
+python -m pip install PyYAML==6.0.3
+python scripts/board_pack.py
+python scripts/update_supported_boards_table.py --check
+python -m unittest discover -s tests -v
+```
+
+[MIT](LICENSE) © 2026 0x1abin · [Third-party notices](docs/THIRD_PARTY.md)
