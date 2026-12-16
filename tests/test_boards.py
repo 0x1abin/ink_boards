@@ -5,7 +5,6 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
 
 import yaml
 
@@ -55,13 +54,11 @@ class Boards(unittest.TestCase):
         self.reject("xteink_x4", lambda d: d["fs_sdcard"]["config"]["vfs_config"].update(
             format_if_mount_failed=True), "format policy")
 
-    def test_x3_drift(self):
-        boards = self.directory / "boards"
-        shutil.copytree(pack.BOARDS, boards)
-        path = boards / "xteink_x3_uc8279/board_devices.yaml"
-        path.write_text(path.read_text().replace("16000000", "8000000"))
-        with patch.object(pack, "BOARDS", boards), self.assertRaisesRegex(ValueError, "X3 variants"):
-            pack.catalog()
+    def test_x3_controller_candidates(self):
+        for missing in ("uc8253", "uc8279d"):
+            with self.subTest(missing=missing):
+                self.reject("xteink_x3", lambda d: d["epd"]["config"]["controller_candidates"].remove(missing),
+                            "X3 requires UC8253 and UC8279D")
 
     def test_power_helpers(self):
         # The host test supplies the types and operations used from these IDF headers.

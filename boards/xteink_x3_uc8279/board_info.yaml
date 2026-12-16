@@ -1,5 +1,0 @@
-board: xteink_x3_uc8279
-chip: esp32c3
-version: 1.0.0
-description: "Xteink X3 UC8279d (792x528 SPI e-paper, SDSPI)"
-manufacturer: "Xteink"

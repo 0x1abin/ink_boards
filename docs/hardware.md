@@ -10,7 +10,7 @@ These are independent board descriptions assembled from public hardware referenc
 
 | Reader | SCLK / MOSI / MISO | CS / DC / RST / BUSY | Early output | Controller candidates |
 | --- | --- | --- | --- | --- |
-| X3 | 8 / 10 / 7 | 21 / 4 / 5 / 6 | GPIO13 high for SD | UC8253, UC8279d |
+| X3 | 8 / 10 / 7 | 21 / 4 / 5 / 6 | GPIO13 high for SD | UC8253, UC8279D |
 | X4 | 8 / 10 / 7 | 21 / 4 / 5 / 6 | GPIO13 high to hold battery power | SSD1677, UC8179, UC8279 |
 | X4 Pro | 12 / 11 / — | 13 / 18 / 14 / 6 | GPIO1 high for peripheral power | SSD1677, UC8179, UC8279 |
 | X4 Classic | 12 / 11 / — | 13 / 14 / 10 / 18 | GPIO1 high for peripheral power | SSD1677, UC8179, UC8279 |
@@ -25,7 +25,7 @@ These are independent board descriptions assembled from public hardware referenc
 
 `fs_sdcard` is an opt-in BMGR FAT VFS device mounted at `/sdcard`. Both transports use the standard SD frequency and disable automatic formatting. A failed mount must be handled by the application. Do not mount the same slot with multiple filesystem stacks.
 
-**X3 (both variants) and X4** share SPI2. Drive EPD CS and SD CS (GPIO12) high before any transfers. Allow the X3 SD supply to settle after power-up. With a card inserted, initialize it into SPI mode before sending the first panel transaction. Do not assume that a failed FAT mount made the bus safe for other devices. See the [ESP-IDF shared SPI initialization sequence](https://docs.espressif.com/projects/esp-idf/en/v5.5.4/esp32c3/api-reference/peripherals/sdspi_share.html#initialization-sequence).
+**X3 and X4** share SPI2. Drive EPD CS and SD CS (GPIO12) high before any transfers. Allow the X3 SD supply to settle after power-up. With a card inserted, initialize it into SPI mode before sending the first panel transaction. Do not assume that a failed FAT mount made the bus safe for other devices. See the [ESP-IDF shared SPI initialization sequence](https://docs.espressif.com/projects/esp-idf/en/v5.5.4/esp32c3/api-reference/peripherals/sdspi_share.html#initialization-sequence).
 
 **X4 Pro and Classic** use SDMMC slot 1 with CLK41, CMD42 and D0 on GPIO40. The active-low SD power gate is GPIO5 on Pro and GPIO6 on Classic. The `sd_power` dependency drives the gate high for at least 80 ms and low for at least 120 ms on first mount. It stays low while mounted. Unmounting the final reference releases the dependency and turns the rail off. Close all files first.
 

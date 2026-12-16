@@ -2,7 +2,7 @@
 
 [中文板型表](../README_ZH.md) · [English catalog](../README.md) · [Xteink wiring](hardware.md)
 
-本组件按编译期板名选择硬件配置。20 个 ID 对应 19 个设备选项和 X3 的一个独立控制器版本。先核对实物版本，再选板。相同分辨率的板也可能把电源、总线和按键接到完全不同的引脚。
+本组件提供 19 个板型，编译时按板名选择硬件配置。先核对实物版本，再选板。相同分辨率的板也可能把电源、总线和按键接到完全不同的引脚。
 
 ## 接入约定
 
@@ -16,8 +16,7 @@
 
 | 板名 | 接线、初始化和限制 |
 | --- | --- |
-| [xteink_x3](../boards/xteink_x3/) | UC8253 / UC8279d 候选。BQ27220 与 RTC、IMU 共用 I²C。GPIO13 为 SD 供电。 |
-| [xteink_x3_uc8279](../boards/xteink_x3_uc8279/) | 仅选择 UC8279d 候选，用于已确认的 X3 批次。 |
+| [xteink_x3](../boards/xteink_x3/) | 由应用确认屏幕控制器是 UC8253 还是 UC8279D。BQ27220 与 RTC、IMU 共用 I²C。GPIO13 为 SD 供电。 |
 | [xteink_x4](../boards/xteink_x4/) | GPIO13 维持整板供电，GPIO20 检测 USB。C3 的 ADC 电阻梯按原始值判断。 |
 | [xteink_x4_pro](../boards/xteink_x4_pro/) | 1 位 SDMMC 低有效供电 GPIO5，GT911 低有效供电 GPIO2，双路前光。 |
 | [xteink_x4_classic](../boards/xteink_x4_classic/) | 1 位 SDMMC 供电改为 GPIO6，7 个已映射按键，无 GT911。 |

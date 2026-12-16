@@ -19,15 +19,15 @@ Point the ESP-IDF component dependency at the repository root. Each selectable r
 | `boards/<board_id>/Kconfig.projbuild` | Hidden display capability on parallel boards |
 | `scripts/`, `tests/` | Validation, index generation, packaging and regression tests in the repository |
 
-Keep existing IDs stable. For new IDs, start with a letter and use lowercase letters, digits and underscores. Prefer a vendor and model, with a suffix when a hardware revision requires separate selection. Keep the directory flat because BMGR limits local component search depth. The indexes group entries by chip and then by board ID.
+Keep existing IDs stable. For new IDs, start with a letter and use lowercase letters, digits and underscores. Prefer a vendor and model, with a suffix when a hardware revision requires separate selection. Keep the directory flat because BMGR limits local component search depth. The README tables list Xteink first, then other manufacturers alphabetically. Each group is sorted by board ID.
 
 ## Updating a checkout
 
-- Keep Git dependencies, component paths and existing board IDs unchanged. Scripts reading individual board files now use `boards/<board_id>/`.
+- Keep Git dependencies and component paths unchanged. Select `xteink_x3` for all X3 panels. Scripts reading individual board files now use `boards/<board_id>/`.
 - Reselect the board with `idf.py bmgr -b <board_id>` to refresh generated source paths. To explicitly scan a checkout, use `idf.py bmgr -b xteink_x4 -c /path/to/ink_boards/boards`.
 - Run `idf.py bmgr -b xteink_x4` and `idf.py build` from [examples/board_info/](../examples/board_info/) to build the inspection app.
 
-See [field migrations](../API.md). Preserve peripheral and power sequencing when editing lists. For 8-bit parallel panels, follow PaperS3 for `epd.config.bus` and the board Kconfig. Update the manifest targets when introducing a new chip.
+See [board ID and field migrations](../API.md). Preserve peripheral and power sequencing when editing lists. For 8-bit parallel panels, follow PaperS3 for `epd.config.bus` and the board Kconfig. Update the manifest targets when introducing a new chip.
 
 ## Adding a board
 

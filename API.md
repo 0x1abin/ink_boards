@@ -56,10 +56,11 @@ GPIO 值为 `-1` 时没有可直接驱动的引脚。不同板型的字段、整
 
 ## Migration from the development tree · 开发版迁移
 
-All board IDs and device names remain available. Update these references, reselect the board and build again.
+Update the references below, reselect the board and rebuild. For X3, run `idf.py bmgr -b xteink_x3` and then `idf.py build`. The application must identify the controller (UC8253 or UC8279D) from the hardware revision or a suitable probe. Candidate order does not indicate which controller is installed.
 
 | Before | v0.1.0 |
 | --- | --- |
+| `xteink_x3_uc8279` | `xteink_x3` |
 | `ci/test_app` | `examples/board_info` |
 | `ci/scripts/board_pack.py` | `scripts/board_pack.py` |
 | Board-name checks for parallel EPD | `CONFIG_INK_BOARDS_EPD_PARALLEL_8BIT` |
@@ -69,4 +70,4 @@ All board IDs and device names remain available. Update these references, resele
 | `right_max`, `left_max`, `confirm_max`, `back_max`, `next_max`, `prev_max` | Append `_raw` to each name |
 | Shared implementation headers | Private to the pack under `include/internal/` |
 
-原板名与设备名保持不变。按表更新字段引用后，重新运行 `idf.py bmgr -b <board_id>` 和 `idf.py build`。无需手动修改生成文件。
+按表更新引用后重新选板并编译。X3 项目依次运行 `idf.py bmgr -b xteink_x3` 和 `idf.py build`。应用应根据硬件批次或探测结果确认使用 UC8253 还是 UC8279D，不能按候选顺序判断。无需手动修改生成文件。

@@ -19,15 +19,15 @@
 | `boards/<board_id>/Kconfig.projbuild` | 八位并口板定义隐藏的接口标识 |
 | `scripts/`、`tests/` | 仓库内的板型校验、索引生成、打包检查和回归测试 |
 
-沿用已有的 `xteink_x4` 等板名。新板名采用小写字母、数字和下划线，以字母开头，建议使用厂商和型号。不同硬件版本需要单独选板时再加后缀。BMGR 扫描本地组件时有目录深度限制，避免在 `boards/` 和板名之间增加芯片或厂商目录。索引按芯片和板名排序。
+沿用已有的 `xteink_x4` 等板名。新板名采用小写字母、数字和下划线，以字母开头，建议使用厂商和型号。不同硬件版本需要单独选板时再加后缀。BMGR 扫描本地组件时有目录深度限制，避免在 `boards/` 和板名之间增加芯片或厂商目录。README 表格将 Xteink 置顶，其余厂商按名称字母升序排列，同一厂商内按板名升序排列。
 
 ## 从旧布局切换
 
-- Git 依赖、组件路径和已有选板命令保持不变。直接访问板文件的脚本改用 `boards/<board_id>/`。
+- Git 依赖和组件路径保持不变。X3 各批次统一选择 `xteink_x3`。直接访问板文件的脚本改用 `boards/<board_id>/`。
 - 如果在自己的应用里保存过旧的生成结果，更新组件后重新运行 `idf.py bmgr -b <board_id>`，刷新引用的源码路径。手动扫描可使用 `idf.py bmgr -b xteink_x4 -c /path/to/ink_boards/boards`。
 - 示例位于 [examples/board_info/](../examples/board_info/)。从这个目录执行 `idf.py bmgr -b xteink_x4` 和 `idf.py build`。
 
-字段变更见[接口迁移表](../API.md)。保留供电与总线初始化顺序，禁止按名称自动排序。八位并口板参照 PaperS3 设置 `epd.config.bus` 和板级 Kconfig。新增芯片时同步更新组件清单的 `targets`。
+板名和字段变更见[接口迁移表](../API.md)。保留供电与总线初始化顺序，禁止按名称自动排序。八位并口板参照 PaperS3 设置 `epd.config.bus` 和板级 Kconfig。新增芯片时同步更新组件清单的 `targets`。
 
 ## 添加板型
 

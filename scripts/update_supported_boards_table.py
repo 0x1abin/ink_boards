@@ -59,12 +59,17 @@ def row(info, peripherals, devices, zh):
                        display, storage, " + ".join(inputs) or "—", ("、" if zh else ", ").join(extras) or "—"])
 
 
+def board_sort_key(board):
+    info = board[0]
+    manufacturer = info["manufacturer"].casefold()
+    return manufacturer != "xteink", manufacturer, info["board"]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="fail on outdated indexes")
     args = parser.parse_args()
-    boards = list(catalog().values())
-    boards.sort(key=lambda board: (board[0]["chip"], board[0]["board"]))
+    boards = sorted(catalog().values(), key=board_sort_key)
     for filename, zh in [("README.md", False), ("README_ZH.md", True)]:
         path = ROOT / filename
         current = path.read_text(encoding="utf-8")

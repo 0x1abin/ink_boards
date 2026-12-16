@@ -86,6 +86,8 @@ def check_panel(board, epd):
     require(panel["controller_candidates"] and min(panel["width"], panel["height"]) > 0, "invalid panel")
     require(isinstance(panel["controller_candidates"], list) and
             all(isinstance(x, str) and x for x in panel["controller_candidates"]), "bad candidates")
+    if board.name == "xteink_x3":
+        require(panel["controller_candidates"] == ["uc8253", "uc8279d"], "X3 requires UC8253 and UC8279D")
     require(all(type(panel[k]) is bool for k in ("mirror_x", "mirror_y")), "bad mirror flags")
     require(panel["bus"] in ("spi", "parallel_8bit"), "unknown panel bus")
     parallel = panel["bus"] == "parallel_8bit"
@@ -229,7 +231,6 @@ def check(board):
         "metalio_eink4": {46: "gpio_sd_dat3", 44: "haptic.motor_gpio_num"},
         "murphy_m4": {7: "epd.rst_gpio_num", 10: "gpio_sd_power"},
         "eego_a4": {6: "gpio_revision_gate", 4: "gpio_power_hold"},
-        "xteink_x3_uc8279": {13: "gpio_sd_power", 20: "i2c_master.sda"},
         "xteink_x3": {13: "gpio_sd_power", 20: "i2c_master.sda"},
         "xteink_x4": {13: "gpio_power_hold", 20: "gpio_usb_detect"},
         "xteink_x4_pro": {5: "gpio_sd_power", 6: "epd.busy_gpio_num", 2: "gpio_touch_power"},
@@ -249,18 +250,6 @@ def catalog():
             raise ValueError(f"{board.name}: {error}") from error
     targets = set(read(ROOT / "idf_component.yml")["targets"])
     require(targets == {info["chip"] for info, _, _ in result.values()}, "manifest targets mismatch")
-
-    # Both X3s use the same PCB. The explicit variant narrows the candidate list only.
-    base, variant = BOARDS / "xteink_x3", BOARDS / "xteink_x3_uc8279"
-    for filename in ("board_devices.yaml", "board_peripherals.yaml"):
-        a, b = read(base / filename), read(variant / filename)
-        if "devices" in a:
-            for data, expected in [(a, ["uc8253", "uc8279d"]), (b, ["uc8279d"])]:
-                epd = next(dev for dev in data["devices"] if dev["name"] == "epd")
-                require(epd["config"].pop("controller_candidates") == expected, "X3 candidates")
-        require(a == b, f"X3 variants diverge in {filename}")
-    require((base / "sdkconfig.defaults.board").read_bytes() ==
-            (variant / "sdkconfig.defaults.board").read_bytes(), "X3 defaults diverge")
     return result
 
 

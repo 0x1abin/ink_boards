@@ -2,7 +2,7 @@
 
 [English](README.md) · [配置接口](API.md) · [板型差异](docs/READERS.md) · [变更记录](CHANGELOG.md)
 
-Ink Boards 是面向电子纸阅读器的 ESP-IDF 组件，提供 20 份可由 [ESP Board Manager](https://github.com/espressif/esp-board-manager)（BMGR）直接选择的板级配置。选板后，应用可以获取总线、引脚、供电时序和设备配置，自行选择屏幕驱动、波形、图形库和刷新策略。
+Ink Boards 是面向电子纸阅读器的 ESP-IDF 组件，提供 19 份可由 [ESP Board Manager](https://github.com/espressif/esp-board-manager)（BMGR）直接选择的板级配置。选板后，应用可以获取总线、引脚、供电时序和设备配置，自行选择屏幕驱动、波形、图形库和刷新策略。
 
 **硬件验证状态**　板型数据来自公开资料。CI 覆盖配置检查和编译，真机验证仍待完成。刷机前请核对实物版本。
 
@@ -46,32 +46,31 @@ BMGR 将选板结果、Kconfig 默认值和 C 配置表写入 `components/gen_bm
 
 ## 板型列表
 
-X3 的 UC8279d 批次可以单独选板。表中的帧尺寸可能与面板物理方向不同，适配限制见[各板上电与接线说明](docs/READERS.md)。
+X3 的 UC8253 和 UC8279D 批次统一选择 `xteink_x3`，由应用确定实际控制器。表中的帧尺寸可能与面板物理方向不同，适配限制见[各板上电与接线说明](docs/READERS.md)。
 
 <!-- BEGIN SUPPORTED BOARDS -->
 
 | 板名 | 主控 | 帧尺寸 | 屏幕接口与控制器 | 存储 | 输入 | 其他设备 |
 | --- | --- | --- | --- | --- | --- | --- |
-| [m5paper_v11](boards/m5paper_v11/) | ESP32 | 960 × 540 | SPI / IT8951 | 共享 SPI | 3 个 GPIO 键 + GT911 | 电池 ADC |
 | [xteink_x3](boards/xteink_x3/) | ESP32-C3 | 792 × 528 | SPI / UC8253, UC8279D | 共享 SPI | ADC 按键 + 1 个 GPIO 键 | BQ27220、DS3231、QMI8658 |
-| [xteink_x3_uc8279](boards/xteink_x3_uc8279/) | ESP32-C3 | 792 × 528 | SPI / UC8279D | 共享 SPI | ADC 按键 + 1 个 GPIO 键 | BQ27220、DS3231、QMI8658 |
 | [xteink_x4](boards/xteink_x4/) | ESP32-C3 | 800 × 480 | SPI / SSD1677, UC8179, UC8279 | 共享 SPI | ADC 按键 + 1 个 GPIO 键 | 电池 ADC、USB 检测 |
-| [onepage](boards/onepage/) | ESP32-C61 | 800 × 480 | SPI / SSD1677 | 共享 SPI | ADC 按键 + 3 个 GPIO 键 | 电池 ADC、USB 检测 |
+| [xteink_x4_classic](boards/xteink_x4_classic/) | ESP32-S3 | 800 × 480 | SPI / SSD1677, UC8179, UC8279 | 1 位 SDMMC | 7 个 GPIO 键 | CW2017、BM8563、QMI8658 |
+| [xteink_x4_pro](boards/xteink_x4_pro/) | ESP32-S3 | 800 × 480 | SPI / SSD1677, UC8179, UC8279 | 1 位 SDMMC | 3 个 GPIO 键 + GT911 | CW2017、BM8563、冷暖前光 |
 | [eego_a4](boards/eego_a4/) | ESP32-S3 | 768 × 552 | SPI / UC8279C | 独立 SPI | 3 个 GPIO 键 + GSLX680 | CW2015、PCF8563、LM3630A |
 | [lilygo_t5s3](boards/lilygo_t5s3/) | ESP32-S3 | 960 × 540 | 8-bit / ED047TC1 | 独立 SPI | 1 个 GPIO 键 + GT911 | BQ27220、PCF8563、PWM 前光 |
 | [m5paper_s3](boards/m5paper_s3/) | ESP32-S3 | 960 × 540 | 8-bit / ED047TC1 | 独立 SPI | GT911 | PCF8563、电池 ADC、USB 检测 |
+| [m5paper_v11](boards/m5paper_v11/) | ESP32 | 960 × 540 | SPI / IT8951 | 共享 SPI | 3 个 GPIO 键 + GT911 | 电池 ADC |
 | [m5stack_paper_mono](boards/m5stack_paper_mono/) | ESP32-S3 | 800 × 480 | SPI / SSD1677 | 4 位 SDMMC | 2 个 GPIO 键 + FT6336 | M5PM1、RX8130、BMI270、PMIC 前光 |
 | [m5stack_papercolor](boards/m5stack_papercolor/) | ESP32-S3 | 400 × 600 | SPI / ED2208 | 共享 SPI | 3 个 GPIO 键 | M5PM1、ES8311 |
 | [metalio_eink4](boards/metalio_eink4/) | ESP32-S3 | 800 × 480 | SPI / SSD1677 | 1 位 SDMMC | 2 个 GPIO 键 + CST816S | BQ27220、PCF8563、SC7A20H、METALIO_MODULE |
 | [murphy_m3](boards/murphy_m3/) | ESP32-S3 | 416 × 240 | SPI / UC8253 | 接线冲突，停用 | 3 个 GPIO 键 + CHSC6X | ES8388、电池 ADC、PWM 前光 |
 | [murphy_m4](boards/murphy_m4/) | ESP32-S3 | 800 × 480 | SPI / SSD1677 | 4 位 SDMMC | 3 个 GPIO 键 + FT6336U | 电池 ADC、冷暖前光 |
+| [onepage](boards/onepage/) | ESP32-C61 | 800 × 480 | SPI / SSD1677 | 共享 SPI | ADC 按键 + 3 个 GPIO 键 | 电池 ADC、USB 检测 |
 | [picco](boards/picco/) | ESP32-S3 | 800 × 480 | SPI / SSD1677, SSD2677 | 4 位 SDMMC | 4 个 GPIO 键 + TMA525C | PCF8563、QMI8658、电池 ADC、PICCODUALLED |
 | [seeed_e1001](boards/seeed_e1001/) | ESP32-S3 | 800 × 480 | SPI / UC8179 | 共享 SPI | 3 个 GPIO 键 | PCF8563、电池 ADC |
 | [silkscreen](boards/silkscreen/) | ESP32-S3 | 800 × 480 | SPI / SSD1677 | 4 位 SDMMC | ADC 按键 + 1 个 GPIO 键 | 前光与电池引脚待核 |
 | [sticky](boards/sticky/) | ESP32-S3 | 800 × 480 | SPI / SSD1677, SSD2677 | 共享 SPI | 3 个 GPIO 键 + GT911 | BQ27220、PCF8563、LSM6DS3 |
 | [ws397](boards/ws397/) | ESP32-S3 | 800 × 480 | SPI / SSD1677 | 4 位 SDMMC | 4 个 GPIO 键 | AXP2101、PCF85063、QMI8658 |
-| [xteink_x4_classic](boards/xteink_x4_classic/) | ESP32-S3 | 800 × 480 | SPI / SSD1677, UC8179, UC8279 | 1 位 SDMMC | 7 个 GPIO 键 | CW2017、BM8563、QMI8658 |
-| [xteink_x4_pro](boards/xteink_x4_pro/) | ESP32-S3 | 800 × 480 | SPI / SSD1677, UC8179, UC8279 | 1 位 SDMMC | 3 个 GPIO 键 + GT911 | CW2017、BM8563、冷暖前光 |
 
 <!-- END SUPPORTED BOARDS -->
 
