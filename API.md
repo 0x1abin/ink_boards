@@ -4,7 +4,7 @@
 
 ## Initialization · 初始化
 
-Select a profile with `idf.py bmgr -b <board_id>` before building. BMGR generates a header for that profile. Initialize the board early, then read its configuration. Keep BMGR in control of bus lifetime. Check return values and handles before use.
+Use ESP-IDF 6.1.1, BMGR 0.7.6 and `esp-bmgr-assist==0.8.4`. Select a profile with `idf.py bmgr -b <board_id>` before building. BMGR generates a header for that profile. Initialize the board early, then read its configuration. Keep BMGR in control of bus lifetime. Check return values and handles before use.
 
 选板后由 BMGR 生成当前板型的结构体。尽早初始化，检查返回值及关键句柄。配置指针由 BMGR 管理，应用只读使用，在反初始化前停止访问。下例展示两种接口的分支。
 

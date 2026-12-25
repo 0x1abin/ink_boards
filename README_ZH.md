@@ -8,7 +8,7 @@ Ink Boards 是面向电子纸阅读器的 ESP-IDF 组件，提供 19 份可由 [
 
 ## 快速接入
 
-激活 ESP-IDF 5.5.4 环境。在应用的 `main/idf_component.yml` 中声明两个依赖。以下 Registry 和 Git 标签示例在 v0.1.0 发布后可用，发布前请使用本地路径。
+激活 ESP-IDF 6.1.1 环境。在应用的 `main/idf_component.yml` 中声明两个依赖。以下 Registry 和 Git 标签示例在 v0.1.0 发布后可用，发布前请使用本地路径。
 
 ```yaml
 dependencies:

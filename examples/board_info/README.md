@@ -1,8 +1,8 @@
 # Board inspection · 板型检查
 
-Use ESP-IDF 5.5.4 and choose the exact reader before building. The example uses BMGR 0.7.6. In a checkout the manifest overrides the Registry dependency with the local pack.
+Use ESP-IDF 6.1.1 and choose the exact reader before building. The example uses BMGR 0.7.6. In a checkout the manifest overrides the Registry dependency with the local pack.
 
-激活 ESP-IDF 5.5.4，在本示例目录下执行以下命令。请替换为实物对应的板名。
+激活 ESP-IDF 6.1.1，在本示例目录下执行以下命令。请替换为实物对应的板名。
 
 ```sh
 python -m pip install esp-bmgr-assist==0.8.4

@@ -8,7 +8,7 @@ Ink Boards is an ESP-IDF component with 19 e-paper reader profiles for [ESP Boar
 
 ## Quick start
 
-Use ESP-IDF 5.5.4 in an activated shell. In your application's `main/idf_component.yml`, declare both dependencies. The Registry and tag examples require v0.1.0 to be published. A local checkout works before publication.
+Use ESP-IDF 6.1.1 in an activated shell. In your application's `main/idf_component.yml`, declare both dependencies. The Registry and tag examples require v0.1.0 to be published. A local checkout works before publication.
 
 ```yaml
 dependencies:

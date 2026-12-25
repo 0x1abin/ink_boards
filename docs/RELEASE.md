@@ -17,7 +17,7 @@ python scripts/check_release.py dist/ink_boards_0.1.0.tgz
 (cd dist && shasum -a 256 -c ink_boards_0.1.0.tgz.sha256)
 ```
 
-在激活 ESP-IDF 5.5.4 的独立终端中检查接入。Git 测试使用当前仓库 HEAD，请先确保候选改动都已提交。每次测试都会创建独立应用并对照生成结果中的板型路径。
+在激活 ESP-IDF 6.1.1 的独立终端中检查接入。Git 测试使用当前仓库 HEAD，请先确保候选改动都已提交。每次测试都会创建独立应用并对照生成结果中的板型路径。
 
 ```sh
 python -m pip install esp-bmgr-assist==0.8.4
@@ -44,7 +44,7 @@ compote component upload --namespace 0x1abin --name ink_boards --archive dist/in
 
 ### Ink Boards v0.1.0
 
-Choose from 19 e-paper reader profiles for ESP32, ESP32-C3, ESP32-C61 and ESP32-S3 with ESP Board Manager 0.7.6 and ESP-IDF 5.5.4. The pack includes SPI and 8-bit parallel display wiring, board-specific power sequencing, optional storage and GT911 support.
+Choose from 19 e-paper reader profiles for ESP32, ESP32-C3, ESP32-C61 and ESP32-S3 with ESP Board Manager 0.7.6 and ESP-IDF 6.1.1. The pack includes SPI and 8-bit parallel display wiring, board-specific power sequencing, optional storage and GT911 support.
 
 Start with the [board inspection example](https://github.com/0x1abin/ink_boards/tree/v0.1.0/examples/board_info) or add `0x1abin/ink_boards` version `0.1.0` alongside BMGR. Existing development users should review the [field changes](https://github.com/0x1abin/ink_boards/blob/v0.1.0/API.md), reselect their board and rebuild.
 

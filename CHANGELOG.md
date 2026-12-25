@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Build and test all profiles and standalone consumers with ESP-IDF 6.1.1. Keep ESP Board Manager 0.7.6 and `esp-bmgr-assist==0.8.4`.
+
 ## 0.1.0 — Initial release
 
 - 19 selectable e-paper profiles covering ESP32, ESP32-C3, ESP32-C61 and ESP32-S3. The X3 profile lists both UC8253 and UC8279D as controller candidates.
