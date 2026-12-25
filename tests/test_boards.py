@@ -11,6 +11,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import board_pack as pack
+from update_supported_boards_table import row
 
 
 class Boards(unittest.TestCase):
@@ -19,12 +20,12 @@ class Boards(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.directory = Path(tmp.name)
 
-    def reject(self, name, change, error):
+    def reject(self, name, change, error, kind="devices"):
         board = self.directory / name
         shutil.copytree(pack.BOARDS / name, board, dirs_exist_ok=True)
-        file = board / "board_devices.yaml"
+        file = board / f"board_{kind}.yaml"
         data = pack.read(file)
-        change({d["name"]: d for d in data["devices"]})
+        change({d["name"]: d for d in data[kind]})
         file.write_text(yaml.safe_dump(data, sort_keys=False))
         with self.assertRaisesRegex(ValueError, error):
             pack.check(board)
@@ -59,6 +60,21 @@ class Boards(unittest.TestCase):
             with self.subTest(missing=missing):
                 self.reject("xteink_x3", lambda d: d["epd"]["config"]["controller_candidates"].remove(missing),
                             "X3 requires UC8253 and UC8279D")
+
+    def test_active_low_sd(self):
+        for name in ("murphy_m4", "xteink_x4_pro", "xteink_x4_classic"):
+            with self.subTest(board=name):
+                self.reject(name, lambda d: d["fs_sdcard"].pop("depends_on"), "SD power")
+                self.reject(name, lambda d: d["sd_power"]["config"].update(off_ms=0), "SD timing")
+                self.reject(name, lambda p: p["gpio_sd_power"]["config"].update(default_level=0),
+                            "SD gate", "peripherals")
+
+    def test_display_power_in_table(self):
+        profile = pack.check(pack.BOARDS / "lilygo_t5s3")
+        for zh in (False, True):
+            text = row(*profile, zh)
+            self.assertIn("TPS65185", text)
+            self.assertIn("GT911", text)
 
     def test_power_helpers(self):
         # The host test supplies the types and operations used from these IDF headers.

@@ -29,13 +29,11 @@ def row(info, peripherals, devices, zh):
         inputs.append("ADC 按键" if zh else "ADC keys")
     if buttons:
         inputs.append(f"{buttons} 个 GPIO 键" if zh else f"{buttons} GPIO")
-    if "lcd_touch" in devices:
-        inputs.append(devices["lcd_touch"]["chip"].upper())
+    for key in ("lcd_touch", "touch"):
+        if key in devices:
+            inputs.append(devices[key]["chip"].upper())
 
-    if "touch" in devices:
-        inputs.append(devices["touch"]["chip"].upper())
-
-    extras = [devices[k]["chip"].upper() for k in ("battery", "rtc", "imu", "audio")
+    extras = [devices[k]["chip"].upper() for k in ("battery", "rtc", "imu", "audio", "epd_pmic")
               if devices.get(k, {}).get("chip")]
     if "adc_channel" in devices.get("battery", {}).get("config", {}):
         extras.append("电池 ADC" if zh else "Battery ADC")

@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Build and test all profiles and standalone consumers with ESP-IDF 6.1.1. Keep ESP Board Manager 0.7.6 and `esp-bmgr-assist==0.8.4`.
+- Exclude Git worktree metadata from component archives, list the LilyGo T5S3 display PMIC and check the shared SD power policy.
 
 ## 0.1.0 — Initial release
 

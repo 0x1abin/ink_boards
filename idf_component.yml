@@ -13,6 +13,7 @@ tags:
   - ereader
 files:
   exclude:
+    - ".git"
     - ".git/**/*"
     - ".github/**/*"
     - "tests/**/*"

@@ -57,7 +57,7 @@ X3 的 UC8253 和 UC8279D 批次统一选择 `xteink_x3`，由应用确定实际
 | [xteink_x4_classic](boards/xteink_x4_classic/) | ESP32-S3 | 800 × 480 | SPI / SSD1677, UC8179, UC8279 | 1 位 SDMMC | 7 个 GPIO 键 | CW2017、BM8563、QMI8658 |
 | [xteink_x4_pro](boards/xteink_x4_pro/) | ESP32-S3 | 800 × 480 | SPI / SSD1677, UC8179, UC8279 | 1 位 SDMMC | 3 个 GPIO 键 + GT911 | CW2017、BM8563、冷暖前光 |
 | [eego_a4](boards/eego_a4/) | ESP32-S3 | 768 × 552 | SPI / UC8279C | 独立 SPI | 3 个 GPIO 键 + GSLX680 | CW2015、PCF8563、LM3630A |
-| [lilygo_t5s3](boards/lilygo_t5s3/) | ESP32-S3 | 960 × 540 | 8-bit / ED047TC1 | 独立 SPI | 1 个 GPIO 键 + GT911 | BQ27220、PCF8563、PWM 前光 |
+| [lilygo_t5s3](boards/lilygo_t5s3/) | ESP32-S3 | 960 × 540 | 8-bit / ED047TC1 | 独立 SPI | 1 个 GPIO 键 + GT911 | BQ27220、PCF8563、TPS65185、PWM 前光 |
 | [m5paper_s3](boards/m5paper_s3/) | ESP32-S3 | 960 × 540 | 8-bit / ED047TC1 | 独立 SPI | GT911 | PCF8563、电池 ADC、USB 检测 |
 | [m5paper_v11](boards/m5paper_v11/) | ESP32 | 960 × 540 | SPI / IT8951 | 共享 SPI | 3 个 GPIO 键 + GT911 | 电池 ADC |
 | [m5stack_paper_mono](boards/m5stack_paper_mono/) | ESP32-S3 | 800 × 480 | SPI / SSD1677 | 4 位 SDMMC | 2 个 GPIO 键 + FT6336 | M5PM1、RX8130、BMI270、PMIC 前光 |

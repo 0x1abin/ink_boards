@@ -57,7 +57,7 @@ Use `xteink_x3` for both UC8253 and UC8279D panels. Your application must identi
 | [xteink_x4_classic](boards/xteink_x4_classic/) | ESP32-S3 | 800 × 480 | SPI / SSD1677, UC8179, UC8279 | 1-bit SDMMC | 7 GPIO | CW2017, BM8563, QMI8658 |
 | [xteink_x4_pro](boards/xteink_x4_pro/) | ESP32-S3 | 800 × 480 | SPI / SSD1677, UC8179, UC8279 | 1-bit SDMMC | 3 GPIO + GT911 | CW2017, BM8563, Dual frontlight |
 | [eego_a4](boards/eego_a4/) | ESP32-S3 | 768 × 552 | SPI / UC8279C | Dedicated SPI | 3 GPIO + GSLX680 | CW2015, PCF8563, LM3630A |
-| [lilygo_t5s3](boards/lilygo_t5s3/) | ESP32-S3 | 960 × 540 | 8-bit / ED047TC1 | Dedicated SPI | 1 GPIO + GT911 | BQ27220, PCF8563, PWM frontlight |
+| [lilygo_t5s3](boards/lilygo_t5s3/) | ESP32-S3 | 960 × 540 | 8-bit / ED047TC1 | Dedicated SPI | 1 GPIO + GT911 | BQ27220, PCF8563, TPS65185, PWM frontlight |
 | [m5paper_s3](boards/m5paper_s3/) | ESP32-S3 | 960 × 540 | 8-bit / ED047TC1 | Dedicated SPI | GT911 | PCF8563, Battery ADC, USB detect |
 | [m5paper_v11](boards/m5paper_v11/) | ESP32 | 960 × 540 | SPI / IT8951 | Shared SPI | 3 GPIO + GT911 | Battery ADC |
 | [m5stack_paper_mono](boards/m5stack_paper_mono/) | ESP32-S3 | 800 × 480 | SPI / SSD1677 | 4-bit SDMMC | 2 GPIO + FT6336 | M5PM1, RX8130, BMI270, PMIC PWM |

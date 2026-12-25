@@ -14,6 +14,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 BOARDS = ROOT / "boards"
+# These profiles use the same active-low gate and power-cycle timings.
+ACTIVE_LOW_SD = {"xteink_x4_pro", "xteink_x4_classic", "murphy_m4"}
 
 
 def require(condition, message):
@@ -124,8 +126,7 @@ def check_storage(board, p, d, claim):
         if board.name == "metalio_eink4":
             require("board_power" in sd.get("depends_on", []) and
                     d["board_power"]["init_skip"] is False, "missing expander power")
-        if board.name in {"eego_a4", "m5stack_paper_mono", "murphy_m4",
-                          "xteink_x4_pro", "xteink_x4_classic"}:
+        if board.name in ACTIVE_LOW_SD or board.name in {"eego_a4", "m5stack_paper_mono"}:
             require("sd_power" in sd.get("depends_on", []) and
                     d["sd_power"].get("init_skip") is True, "missing SD power dependency")
         slot = sd["config"]["sub_config"]
@@ -144,7 +145,7 @@ def check_storage(board, p, d, claim):
                 claim(pin, f"sdmmc.{key}")
         else:
             raise ValueError("unknown SD transport")
-        if board.name in {"xteink_x4_pro", "xteink_x4_classic", "murphy_m4"}:
+        if board.name in ACTIVE_LOW_SD:
             require(d["sd_power"]["config"] == {"off_ms": 80, "settle_ms": 120}, "SD timing")
             require(p["gpio_sd_power"]["config"]["default_level"] == 1, "SD gate starts on")
 
