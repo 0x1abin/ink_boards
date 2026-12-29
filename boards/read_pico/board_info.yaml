@@ -1,0 +1,5 @@
+board: read_pico
+chip: esp32s3
+version: 1.0.0
+description: MindReset Read Pico (1216x684 E0470A01)
+manufacturer: MindReset

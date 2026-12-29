@@ -17,3 +17,15 @@ If the pack is missing from a downloaded example, resolve the Registry dependenc
 At startup the example initializes board power and peripherals, sets SPI chip selects idle where applicable, and logs the board, bus, frame dimensions and candidate controllers. C3 profiles also log two raw ADC readings. The example does not mount storage, identify a panel or refresh the display.
 
 示例会执行板级上电和外设初始化。输出的候选控制器来自配置，仍需实物确认。C3 还会打印两组按键原始值。示例不挂载存储、不探屏、不刷新。切换板型前先核对电源接线，重新选板后再构建。
+
+## Read Pico
+
+From this directory in a fresh checkout, select the 16-bit profile with the same tool versions. 在当前源码的示例目录中选板并构建。
+
+```sh
+export IDF_TARGET=esp32s3
+idf.py bmgr -b read_pico
+idf.py build
+```
+
+Expect `parallel_16bit`, `1216x684`, `D0=4 D15=45 CL=21` and `e0470a01`. The application handles the [PMU handshake](../../docs/hardware.md#read-pico). 示例不发送 `HOST_READY`，PMU 1.0.8 可能记录启动超时。

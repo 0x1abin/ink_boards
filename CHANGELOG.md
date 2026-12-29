@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add MindReset Read Pico (`read_pico`) with a 16-bit parallel EPD, 1-bit SDMMC and passive I²C device descriptions. Applications handle the PMU handshake and panel power.
 - Build and test all profiles and standalone consumers with ESP-IDF 6.1.1. Keep ESP Board Manager 0.7.6 and `esp-bmgr-assist==0.8.4`.
 - Exclude Git worktree metadata from component archives, list the LilyGo T5S3 display PMIC and check the shared SD power policy.
 

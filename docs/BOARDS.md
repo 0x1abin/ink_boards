@@ -27,7 +27,7 @@ Keep existing IDs stable. For new IDs, start with a letter and use lowercase let
 - Reselect the board with `idf.py bmgr -b <board_id>` to refresh generated source paths. To explicitly scan a checkout, use `idf.py bmgr -b xteink_x4 -c /path/to/ink_boards/boards`.
 - Run `idf.py bmgr -b xteink_x4` and `idf.py build` from [examples/board_info/](../examples/board_info/) to build the inspection app.
 
-See [board ID and field migrations](../API.md). Preserve peripheral and power sequencing when editing lists. For 8-bit parallel panels, follow PaperS3 for `epd.config.bus` and the board Kconfig. Update the manifest targets when introducing a new chip.
+See [board ID and field migrations](../API.md). Preserve peripheral and power sequencing when editing lists. Match `epd.config.bus`, the data pins and the board Kconfig to [PaperS3](../boards/m5paper_s3/) for 8-bit parallel or [Read Pico](../boards/read_pico/) for 16-bit parallel. Update the manifest targets when introducing a new chip.
 
 ## Adding a board
 

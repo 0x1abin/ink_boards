@@ -2,6 +2,8 @@
 
 组件为 `0x1abin/ink_boards`，Git 标签为 `v0.1.0`。CI 只验证、构建并保存归档。发布由维护者手动执行。
 
+本页的 19 个板型对应 `v0.1.0` 标签。当前源码包含第 20 个板型 `read_pico`，验证本地归档时应额外检查 16 位并口。发布新版本前同步更新版本号、板型数量及接口说明。
+
 ## 本地验证与打包
 
 在干净的仓库根目录，使用 Python 3.12、C 编译器和独立的 Python 虚拟环境。与 ESP-IDF 的 Python 环境分开安装打包工具。
@@ -24,6 +26,8 @@ python -m pip install esp-bmgr-assist==0.8.4
 python scripts/check_consumer.py --local . --board xteink_x4
 python scripts/check_consumer.py --git . --board xteink_x4_pro
 python scripts/check_consumer.py --archive dist/ink_boards_0.1.0.tgz --board m5paper_s3
+# 当前源码构建的本地归档
+python scripts/check_consumer.py --archive dist/ink_boards_0.1.0.tgz --board read_pico
 ```
 
 ## 人工发布

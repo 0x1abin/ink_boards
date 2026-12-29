@@ -14,6 +14,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 BOARDS = ROOT / "boards"
+PARALLEL_WIDTHS = {"parallel_8bit": 8, "parallel_16bit": 16}
 # These profiles use the same active-low gate and power-cycle timings.
 ACTIVE_LOW_SD = {"xteink_x4_pro", "xteink_x4_classic", "murphy_m4"}
 
@@ -82,6 +83,13 @@ def check_references(p, d):
     TopologicalSorter({k: v.get("depends_on", []) for k, v in d.items()}).prepare()
 
 
+def check_panel_flags(bus, lines, *, built=False):
+    for interface, width in PARALLEL_WIDTHS.items():
+        symbol = f"INK_BOARDS_EPD_PARALLEL_{width}BIT"
+        flag = f"CONFIG_{symbol}=y" if built else f"config {symbol}"
+        require((flag in lines) == (bus == interface), f"{bus} and Kconfig disagree on {symbol}")
+
+
 def check_panel(board, epd):
     require(epd["type"] == "custom" and epd.get("init_skip"), "panel must be passive")
     panel = epd["config"]
@@ -91,20 +99,23 @@ def check_panel(board, epd):
     if board.name == "xteink_x3":
         require(panel["controller_candidates"] == ["uc8253", "uc8279d"], "X3 requires UC8253 and UC8279D")
     require(all(type(panel[k]) is bool for k in ("mirror_x", "mirror_y")), "bad mirror flags")
-    require(panel["bus"] in ("spi", "parallel_8bit"), "unknown panel bus")
-    parallel = panel["bus"] == "parallel_8bit"
+    bus = panel["bus"]
+    require(bus == "spi" or bus in PARALLEL_WIDTHS, "unknown panel bus")
+    width = PARALLEL_WIDTHS.get(bus, 0)
     kconfig = board / "Kconfig.projbuild"
-    require(parallel == (kconfig.exists() and "config INK_BOARDS_EPD_PARALLEL_8BIT" in
-                         kconfig.read_text()), "panel bus and Kconfig disagree")
+    check_panel_flags(bus, kconfig.read_text().splitlines() if kconfig.exists() else [])
     spi_keys = {"cs_gpio_num", "dc_gpio_num", "busy_gpio_num", "rst_gpio_num", "clock_hz"}
-    parallel_keys = {f"{x}_gpio_num" for x in ["sph", "cl", "le", "spv", "ckv", "oe", "power"]
-                     + [f"d{i}" for i in range(8)]}
-    required, forbidden = (parallel_keys, spi_keys) if parallel else (spi_keys, parallel_keys)
+    controls = {"sph_gpio_num", "cl_gpio_num", "le_gpio_num", "spv_gpio_num", "ckv_gpio_num"}
+    parallel_keys = controls | {"oe_gpio_num", "power_gpio_num"}
+    data = {f"d{i}_gpio_num" for i in range(width)}
+    require({k for k in panel if re.fullmatch(r"d\d+_gpio_num", k)} == data,
+            f"data pins do not match {bus}")
+    required, forbidden = (parallel_keys, spi_keys) if width else (spi_keys, parallel_keys)
     require(required <= panel.keys() and forbidden.isdisjoint(panel), "inconsistent panel signals")
-    if parallel:
+    if width:
         require(not epd.get("peripherals"), "parallel panel cannot own SPI")
-        for signal in ["sph", "cl", "le", "spv", "ckv"] + [f"d{i}" for i in range(8)]:
-            require(panel[signal + "_gpio_num"] >= 0, f"missing parallel signal {signal}")
+        for signal in controls | data:
+            require(panel[signal] >= 0, f"missing parallel signal {signal}")
     else:
         require(epd["peripherals"] == [{"name": "spi_master"}], "wrong EPD bus")
         require(panel["clock_hz"] > 0 and panel["cs_gpio_num"] >= 0, "missing panel SPI settings")
@@ -213,6 +224,10 @@ def check(board):
     if board.name == "xteink_x4_pro":
         require(p["gpio_touch_power"]["config"]["default_level"] == 1 and
                 d["touch_power"]["config"] == {"off_ms": 0, "settle_ms": 100}, "touch power timing")
+    if board.name == "read_pico":
+        defaults = (board / "sdkconfig.defaults.board").read_text().splitlines()
+        require("CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y" in defaults, "UART0 overlaps touch and SD")
+        require(all(device.get("init_skip") is True for device in d.values()), "Read Pico devices must be passive")
     if info["chip"] == "esp32c3":
         # ADC1 channel n maps to GPIOn for these readers.
         keys = d["key_ladders"]["config"]
@@ -230,6 +245,8 @@ def check(board):
         "onepage": {11: "gpio_usb_detect", 4: "key_ladders.front_gpio_num"},
         "m5paper_v11": {35: "battery.adc_gpio_num", 39: "gpio_key_next"},
         "metalio_eink4": {46: "gpio_sd_dat3", 44: "haptic.motor_gpio_num"},
+        "read_pico": {2: "buzzer.pwm_gpio_num", 43: "touch.irq_gpio_num",
+                      44: "sdmmc.d0", 45: "epd.d15_gpio_num"},
         "murphy_m4": {7: "epd.rst_gpio_num", 10: "gpio_sd_power"},
         "eego_a4": {6: "gpio_revision_gate", 4: "gpio_power_hold"},
         "xteink_x3": {13: "gpio_sd_power", 20: "i2c_master.sda"},
@@ -276,16 +293,17 @@ def verify(app, pack, info, p, d, *, built):
     deps = read(gen / "idf_component.yml") or {}
     require(("espressif/esp_lcd_touch_gt911" in (deps.get("dependencies") or {})) ==
             ("lcd_touch" in d), "incorrect GT911 dependency")
-    parallel = d["epd"]["config"]["bus"] == "parallel_8bit"
-    require(("config INK_BOARDS_EPD_PARALLEL_8BIT" in (gen / "Kconfig.projbuild").read_text())
-            == parallel, "wrong panel capability")
+    bus = d["epd"]["config"]["bus"]
+    check_panel_flags(bus, (gen / "Kconfig.projbuild").read_text().splitlines())
     expected = {f'CONFIG_IDF_TARGET="{info["chip"]}"', f"CONFIG_ESP_BOARD_{name.upper()}=y",
                 f'CONFIG_ESP_BOARD_NAME="{name}"'}
     require(expected.issubset((gen / "board_manager.defaults").read_text().splitlines()), "selection defaults")
     if built:
         config = (app / "sdkconfig").read_text().splitlines()
         require(expected.issubset(config), "built target or board mismatch")
-        require(("CONFIG_INK_BOARDS_EPD_PARALLEL_8BIT=y" in config) == parallel, "built panel bus")
+        check_panel_flags(bus, config, built=True)
+        if name == "read_pico":
+            require("CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y" in config, "UART0 overlaps touch and SD")
 
 
 def generate(script, profile):

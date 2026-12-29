@@ -2,7 +2,7 @@
 """Regenerate the board indexes in both READMEs from the validated board pack."""
 import argparse
 
-from board_pack import ROOT, catalog
+from board_pack import PARALLEL_WIDTHS, ROOT, catalog
 
 START = "<!-- BEGIN SUPPORTED BOARDS -->"
 END = "<!-- END SUPPORTED BOARDS -->"
@@ -33,7 +33,7 @@ def row(info, peripherals, devices, zh):
         if key in devices:
             inputs.append(devices[key]["chip"].upper())
 
-    extras = [devices[k]["chip"].upper() for k in ("battery", "rtc", "imu", "audio", "epd_pmic")
+    extras = [devices[k]["chip"].upper() for k in ("battery", "rtc", "imu", "audio", "epd_pmic", "pmu")
               if devices.get(k, {}).get("chip")]
     if "adc_channel" in devices.get("battery", {}).get("config", {}):
         extras.append("电池 ADC" if zh else "Battery ADC")
@@ -51,7 +51,8 @@ def row(info, peripherals, devices, zh):
             extras.append(model.upper())
     if "unverified_mux" in devices:
         extras.append("前光与电池引脚待核" if zh else "Light and battery pins unverified")
-    display = "8-bit" if panel["bus"] == "parallel_8bit" else "SPI"
+    bus = panel["bus"]
+    display = "SPI" if bus == "spi" else f"{PARALLEL_WIDTHS[bus]}-bit"
     display += " / " + ", ".join(c.upper() for c in panel["controller_candidates"])
     return " | ".join([f"[{name}](boards/{name}/)", chip, f"{panel['width']} × {panel['height']}",
                        display, storage, " + ".join(inputs) or "—", ("、" if zh else ", ").join(extras) or "—"])

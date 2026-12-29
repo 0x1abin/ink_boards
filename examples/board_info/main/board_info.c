@@ -1,11 +1,13 @@
 #include <inttypes.h>
 #include <stddef.h>
 #include "sdkconfig.h"
-#include "driver/gpio.h"
 #include "esp_board_manager.h"
 #include "esp_log.h"
 #include "gen_board_device_custom.h"
+#if CONFIG_ESP_BOARD_PERIPH_SPI_SUPPORT
+#include "driver/gpio.h"
 #include "periph_spi.h"
+#endif
 #if CONFIG_ESP_BOARD_DEV_FS_FAT_SUB_SPI_SUPPORT
 #include "dev_fs_fat.h"
 #endif
@@ -15,12 +17,14 @@
 
 static const char *TAG = "ink_boards";
 
+#if CONFIG_ESP_BOARD_PERIPH_SPI_SUPPORT
 static void idle_high(gpio_num_t pin)
 {
     ESP_ERROR_CHECK(gpio_set_level(pin, 1));
     ESP_ERROR_CHECK(gpio_set_direction(pin, GPIO_MODE_OUTPUT));
     ESP_ERROR_CHECK(gpio_hold_dis(pin));
 }
+#endif
 
 #if CONFIG_IDF_TARGET_ESP32C3
 static void sample_keys(void)
@@ -44,7 +48,7 @@ static void sample_keys(void)
 
 void app_main(void)
 {
-    // Start with the selected board's first power GPIO, before any bus traffic.
+    // Apply the selected board's power and bus configuration first.
     ESP_ERROR_CHECK(esp_board_manager_init());
     esp_board_info_t info = {0};
     ESP_ERROR_CHECK(esp_board_manager_get_board_info(&info));
@@ -60,7 +64,11 @@ void app_main(void)
 #if CONFIG_IDF_TARGET_ESP32C3
     sample_keys();
 #endif
-#if CONFIG_INK_BOARDS_EPD_PARALLEL_8BIT
+#if CONFIG_INK_BOARDS_EPD_PARALLEL_16BIT
+    ESP_LOGI(TAG, "%s (%s): %dx%d, parallel EPD D0=%d D15=%d CL=%d",
+             info.name, info.chip, epd->width, epd->height, epd->d0_gpio_num,
+             epd->d15_gpio_num, epd->cl_gpio_num);
+#elif CONFIG_INK_BOARDS_EPD_PARALLEL_8BIT
     ESP_LOGI(TAG, "%s (%s): %dx%d, parallel EPD D0=%d D7=%d CL=%d",
              info.name, info.chip, epd->width, epd->height, epd->d0_gpio_num,
              epd->d7_gpio_num, epd->cl_gpio_num);

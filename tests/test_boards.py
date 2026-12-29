@@ -54,6 +54,43 @@ class Boards(unittest.TestCase):
         self.reject("silkscreen", lambda d: d["unverified_mux"].update(init_skip=False), "Silkscreen")
         self.reject("xteink_x4", lambda d: d["fs_sdcard"]["config"]["vfs_config"].update(
             format_if_mount_failed=True), "format policy")
+        self.reject("read_pico", lambda d: d["pmu"].update(init_skip=False), "must be passive")
+
+    def test_parallel_bus_width(self):
+        self.reject("read_pico", lambda d: d["epd"]["config"].pop("d15_gpio_num"), "data pins")
+        self.reject("read_pico", lambda d: d["epd"]["config"].update(d8_gpio_num=4), "overlaps")
+        self.reject("read_pico", lambda d: d["epd"]["config"].update(d14_gpio_num=-1), "missing parallel")
+        self.reject("read_pico", lambda d: d["epd"]["config"].update(cs_gpio_num=0), "inconsistent panel")
+        self.reject("read_pico", lambda d: d["epd"]["config"].update(bus="parallel_8bit"), "Kconfig")
+        self.reject("m5paper_s3", lambda d: d["epd"]["config"].update(d8_gpio_num=0), "data pins")
+        with self.assertRaisesRegex(ValueError, "Kconfig"):
+            pack.check_panel_flags("parallel_16bit", ["CONFIG_INK_BOARDS_EPD_PARALLEL_16BIT=y",
+                                                       "CONFIG_INK_BOARDS_EPD_PARALLEL_8BIT=y"], built=True)
+
+    def test_read_pico(self):
+        profile = pack.check(pack.BOARDS / "read_pico")
+        info, peripherals, devices = profile
+        self.assertEqual(info["chip"], "esp32s3")
+        self.assertEqual(peripherals["i2c_master"]["config"]["pins"], {"sda": 39, "scl": 40})
+        addresses = {"io_expander": 0x24, "epd_pmic": 0x62, "pmu": 0x2A, "touch": 0x15, "imu": 0x19}
+        for name, address in addresses.items():
+            self.assertEqual(devices[name]["peripherals"], [{"name": "i2c_master"}])
+            self.assertEqual(devices[name]["config"]["address_7bit"], address)
+        panel = devices["epd"]["config"]
+        self.assertEqual([panel[f"d{i}_gpio_num"] for i in range(16)], [*range(4, 19), 45])
+        controls = ("le", "sph", "cl", "spv", "ckv", "oe", "power")
+        self.assertEqual([panel[f"{pin}_gpio_num"] for pin in controls], [3, 46, 21, 47, 48, -1, -1])
+        self.assertEqual(devices["touch"]["config"]["rst_gpio_num"], -1)
+        expander = devices["io_expander"]["config"]
+        bits = ("epd_mode", "epd_oe", "pmu_int", "power_up", "vcom", "power_good", "sd_cd", "touch_reset")
+        self.assertEqual([expander[name] for name in bits], list(range(8)))
+        slot = devices["fs_sdcard"]["config"]["sub_config"]
+        self.assertEqual(slot["pins"], {"clk": 38, "cmd": 42, "d0": 44})
+        for zh in (False, True):
+            text = row(*profile, zh)
+            self.assertIn("16-bit / E0470A01", text)
+            self.assertIn("1 位 SDMMC" if zh else "1-bit SDMMC", text)
+            self.assertIn("CW32L010", text)
 
     def test_x3_controller_candidates(self):
         for missing in ("uc8253", "uc8279d"):

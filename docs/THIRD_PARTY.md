@@ -1,5 +1,7 @@
 # Reference notices
 
+Read Pico pin assignments and timing values come from [MindReset's Read Pico firmware](https://github.com/MindReset/read_pico_firmware/tree/6a247cc94420b85c650b32a6b2c063a360070eee) ([Apache-2.0](https://github.com/MindReset/read_pico_firmware/blob/6a247cc94420b85c650b32a6b2c063a360070eee/LICENSE)). The board pack contains independent configuration data. It does not bundle the firmware, drivers or waveforms.
+
 Hardware data and board sequencing references from [FreeInk SDK](https://github.com/Free-Ink/freeink-sdk/tree/f588436f25c226d4d9e9de53ab042d1871a885ac). The following notices apply to those references.
 
 ```text

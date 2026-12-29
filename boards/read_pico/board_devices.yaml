@@ -1,0 +1,140 @@
+# MindReset Read Pico
+devices:
+  - name: io_expander
+    type: custom
+    init_skip: true
+    chip: fca9555
+    config:
+      address_7bit: 0x24
+      scl_speed_hz: 400000
+      irq_gpio_num: 41
+      # Port 0 bit indices. CW_INT, PGOOD and SD_CD are inputs.
+      epd_mode: 0
+      epd_oe: 1
+      pmu_int: 2
+      power_up: 3
+      vcom: 4
+      power_good: 5
+      sd_cd: 6
+      touch_reset: 7
+      pmu_int_active_low: true
+      sd_cd_active_low: true
+      touch_reset_active_low: true
+    peripherals:
+      - name: i2c_master
+
+  - name: epd_pmic
+    type: custom
+    init_skip: true
+    chip: sy7636a
+    config:
+      address_7bit: 0x62
+      scl_speed_hz: 400000
+      en_settle_ms: 20
+      pgood_timeout_ms: 300
+      poweroff_hold_ms: 500
+      scan_vcom_settle_us: 2000
+    peripherals:
+      - name: i2c_master
+
+  - name: epd
+    type: custom
+    init_skip: true
+    config:
+      bus: parallel_16bit
+      width: 1216
+      height: 684
+      # Pixel clock after the reference firmware switches to normal scanning.
+      pclk_hz: 18000000
+      controller_candidates: [e0470a01]
+      mirror_x: false
+      mirror_y: false
+      d0_gpio_num: 4
+      d1_gpio_num: 5
+      d2_gpio_num: 6
+      d3_gpio_num: 7
+      d4_gpio_num: 8
+      d5_gpio_num: 9
+      d6_gpio_num: 10
+      d7_gpio_num: 11
+      d8_gpio_num: 12
+      d9_gpio_num: 13
+      d10_gpio_num: 14
+      d11_gpio_num: 15
+      d12_gpio_num: 16
+      d13_gpio_num: 17
+      d14_gpio_num: 18
+      d15_gpio_num: 45
+      sph_gpio_num: 46
+      cl_gpio_num: 21
+      le_gpio_num: 3
+      spv_gpio_num: 47
+      ckv_gpio_num: 48
+      oe_gpio_num: -1
+      power_gpio_num: -1
+
+  - name: fs_sdcard
+    type: fs_fat
+    sub_type: sdmmc
+    init_skip: true
+    config:
+      mount_point: /sdcard
+      vfs_config:
+        format_if_mount_failed: false
+        max_files: 8
+        allocation_unit_size: 16384
+      sub_config:
+        frequency: SDMMC_FREQ_HIGHSPEED
+        slot: SDMMC_HOST_SLOT_1
+        bus_width: 1
+        slot_flags: SDMMC_SLOT_FLAG_INTERNAL_PULLUP
+        pins:
+          clk: 38
+          cmd: 42
+          d0: 44
+
+  - name: pmu
+    type: custom
+    init_skip: true
+    chip: cw32l010
+    config:
+      address_7bit: 0x2a
+      scl_speed_hz: 400000
+    peripherals:
+      - name: i2c_master
+
+  - name: touch
+    type: custom
+    init_skip: true
+    chip: cst836u
+    config:
+      address_7bit: 0x15
+      scl_speed_hz: 400000
+      irq_gpio_num: 43
+      irq_active_low: true
+      rst_gpio_num: -1
+      reset_low_ms: 10
+      reset_settle_ms: 50
+    peripherals:
+      - name: i2c_master
+
+  - name: imu
+    type: custom
+    init_skip: true
+    chip: sc7a20h
+    config:
+      address_7bit: 0x19
+      scl_speed_hz: 400000
+      int1_gpio_num: 1
+      swap_xy: true
+      flip_x: true
+      flip_y: true
+      flip_z: true
+    peripherals:
+      - name: i2c_master
+
+  - name: buzzer
+    type: custom
+    init_skip: true
+    config:
+      pwm_gpio_num: 2

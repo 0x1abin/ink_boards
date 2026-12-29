@@ -2,13 +2,13 @@
 
 [English](README.md) · [配置接口](API.md) · [板型差异](docs/READERS.md) · [变更记录](CHANGELOG.md)
 
-Ink Boards 是面向电子纸阅读器的 ESP-IDF 组件，提供 19 份可由 [ESP Board Manager](https://github.com/espressif/esp-board-manager)（BMGR）直接选择的板级配置。选板后，应用可以获取总线、引脚、供电时序和设备配置，自行选择屏幕驱动、波形、图形库和刷新策略。
+Ink Boards 是面向电子纸阅读器的 ESP-IDF 组件，提供 20 份可由 [ESP Board Manager](https://github.com/espressif/esp-board-manager)（BMGR）直接选择的板级配置。选板后，应用可以获取总线、引脚、供电时序和设备配置，自行选择屏幕驱动、波形、图形库和刷新策略。
 
 **硬件验证状态**　板型数据来自公开资料。CI 覆盖配置检查和编译，真机验证仍待完成。刷机前请核对实物版本。
 
 ## 快速接入
 
-激活 ESP-IDF 6.1.1 环境。在应用的 `main/idf_component.yml` 中声明两个依赖。以下 Registry 和 Git 标签示例在 v0.1.0 发布后可用，发布前请使用本地路径。
+激活 ESP-IDF 6.1.1 环境。在应用的 `main/idf_component.yml` 中声明两个依赖。`read_pico` 在 v0.1.0 之后新增，请使用下方的本地路径接入当前源码。
 
 ```yaml
 dependencies:
@@ -63,6 +63,7 @@ X3 的 UC8253 和 UC8279D 批次统一选择 `xteink_x3`，由应用确定实际
 | [m5stack_paper_mono](boards/m5stack_paper_mono/) | ESP32-S3 | 800 × 480 | SPI / SSD1677 | 4 位 SDMMC | 2 个 GPIO 键 + FT6336 | M5PM1、RX8130、BMI270、PMIC 前光 |
 | [m5stack_papercolor](boards/m5stack_papercolor/) | ESP32-S3 | 400 × 600 | SPI / ED2208 | 共享 SPI | 3 个 GPIO 键 | M5PM1、ES8311 |
 | [metalio_eink4](boards/metalio_eink4/) | ESP32-S3 | 800 × 480 | SPI / SSD1677 | 1 位 SDMMC | 2 个 GPIO 键 + CST816S | BQ27220、PCF8563、SC7A20H、METALIO_MODULE |
+| [read_pico](boards/read_pico/) | ESP32-S3 | 1216 × 684 | 16-bit / E0470A01 | 1 位 SDMMC | CST836U | SC7A20H、SY7636A、CW32L010 |
 | [murphy_m3](boards/murphy_m3/) | ESP32-S3 | 416 × 240 | SPI / UC8253 | 接线冲突，停用 | 3 个 GPIO 键 + CHSC6X | ES8388、电池 ADC、PWM 前光 |
 | [murphy_m4](boards/murphy_m4/) | ESP32-S3 | 800 × 480 | SPI / SSD1677 | 4 位 SDMMC | 3 个 GPIO 键 + FT6336U | 电池 ADC、冷暖前光 |
 | [onepage](boards/onepage/) | ESP32-C61 | 800 × 480 | SPI / SSD1677 | 共享 SPI | ADC 按键 + 3 个 GPIO 键 | 电池 ADC、USB 检测 |
@@ -92,6 +93,7 @@ idf.py build
 - X3、X4、X4 Pro 和 X4 Classic 的电源引脚用途不同，接入前请阅读[接线与供电说明](docs/hardware.md)。
 - 共享 SPI 时，先将两个片选拉高。有卡时先让卡进入 SPI 模式，再访问屏幕。OnePage 的屏幕复位与 SD 供电共用引脚。Murphy M3 的存储和旧版 Silkscreen 的前光、电池冲突引脚保持停用。
 - GT911 使用 BMGR 按需加载的触控驱动。其他触控协议、传感器、音频与 ADC 校准由应用负责。
+- [小纸 Read Pico](docs/hardware.md#read-pico) 由应用向 PMU 发送 `HOST_READY`，并通过扩展口控制 16 位并口屏的供电。检查示例不执行这两项操作。
 
 ## 开发与维护
 
